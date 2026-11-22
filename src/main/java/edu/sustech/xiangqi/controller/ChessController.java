@@ -39,28 +39,30 @@ public class ChessController extends MouseAdapter {
         if(board.gameover){
             return;
         }
-        // 如果还没选中任何棋子
+        if (row == selectedRow && col == selectedCol) {
+            clearSelection();
+            return;
+        }
+
+        Piece clickedPiece = board.getPieceAt(row, col);
         if (selectedRow == -1) {
-            if (board.getPieceAt(row, col) != null && board.getPieceAt(row, col).isRed() == board.isRedToMove()) {
+            if (clickedPiece != null && clickedPiece.isRed() == board.isRedToMove()) {
                 select(row, col);
             }
             return;
         }
 
+        // 点击另一枚己方棋子时切换选择
         Piece selectedPiece = board.getPieceAt(selectedRow, selectedCol);
-        Piece clickedPiece = board.getPieceAt(row, col);
-
-        // 如果点的是另一个己方棋子，直接换选，不要走 tryMove！
-        if (clickedPiece != null && selectedPiece != null &&
-                clickedPiece.isRed() == selectedPiece.isRed()) {
+        if (clickedPiece != null && selectedPiece != null
+                && clickedPiece.isRed() == selectedPiece.isRed()) {
             select(row, col);
             return;
         }
 
-        // 如果点的是空地，或者敌方棋子，才尝试移动
+        // 移动失败时保留选择，用户可以继续选择其他落点
         if (board.tryMove(selectedRow, selectedCol, row, col)) {
             clearSelection();
-            boardPanel.repaint();
         }
     }
 
@@ -75,4 +77,5 @@ public class ChessController extends MouseAdapter {
         selectedCol = -1;
         boardPanel.showSelection(-1, -1);
     }
+
 }

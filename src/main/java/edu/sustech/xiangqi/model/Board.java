@@ -6,7 +6,6 @@ public class Board {
     // 定义棋盘大小
     public static final int ROWS = 10;
     public static final int COLS = 9;
-
     //判断是否游戏结束
     public static boolean gameover = false;
     //判断哪一方胜利
@@ -62,6 +61,8 @@ public class Board {
         pieces[6][6] = new BingPiece(true);
         pieces[6][8] = new BingPiece(true);
     }
+
+
     public int waycount (int fromRow , int toRow, int fromCol, int toCol){
         int count = 0;
         int n = 0;
@@ -99,6 +100,7 @@ public class Board {
         return count;
 
     }
+
 
     public boolean isInside(int row, int col) {
         return row >= 0 && row < ROWS && col >= 0 && col < COLS;
@@ -147,6 +149,7 @@ public class Board {
         // TODO: 检查走完后己方将帅是否安全
         pieces[fromRow][fromCol] = null;
         pieces[toRow][toCol] = piece;
+        //用二维数组找到将和帅的坐标
         int[][] findgeneral = new int[2][2];
         int row = 0;
         boolean generalface = false;
@@ -163,10 +166,12 @@ public class Board {
 
             }
         }
+        //用waycount检验将帅之间是不是空的
         if(findgeneral[0][1] == findgeneral[1][1] && findgeneral[0][1] != 0 && findgeneral[1][1] != 0
         && waycount(findgeneral[0][0],findgeneral[1][0],findgeneral[0][1],findgeneral[1][1]) == 0){
             generalface = true;
         }
+        //如果是空的就就把走了的还回去
         if (generalface) {
             pieces[fromRow][fromCol] = piece;      // 撤回起点
             pieces[toRow][toCol] = targetPiece;    // 撤回终点，被吃的子要还回去
@@ -193,9 +198,10 @@ public class Board {
     }
 
     // 1. 存档方法
-    public void saveGame(String filename) {
-        try (java.io.PrintWriter writer = new java.io.PrintWriter(filename)) {
-            // 第一行存当前该谁走（TURN,true 代表红方，TURN,false 代表黑方）
+    public boolean saveGame(String filename) {
+        try (java.io.PrintWriter writer = new java.io.PrintWriter(
+                new java.io.OutputStreamWriter(new java.io.FileOutputStream(filename), "UTF-8"))) {
+            // 第一行存当前该谁走
             writer.println("TURN," + redToMove);
 
             // 遍历存所有的棋子
@@ -208,63 +214,73 @@ public class Board {
                 }
             }
             System.out.println("游戏进度已保存！");
+            return true;
         } catch (Exception e) {
             e.printStackTrace();
+            return false;
         }
     }
 
     // 2. 读档方法
-    public void loadGame(String filename) {
+    public boolean loadGame(String filename) {
         java.io.File file = new java.io.File(filename);
         if (!file.exists()) {
             System.out.println("找不到存档文件！");
-            return;
+            return false;
         }
 
-        // 读档前，先清空当前棋盘
-        for (int row = 0; row < ROWS; row++) {
-            for (int col = 0; col < COLS; col++) {
-                pieces[row][col] = null;
-            }
-        }
-
-        // 读取文件
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file))) {
+        // 先把文件整个读进内存，解析成功了再动棋盘
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                new java.io.InputStreamReader(new java.io.FileInputStream(file), "UTF-8"))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                if (line.startsWith("TURN,")) {
-                    String[] parts = line.split(",");
-                    redToMove = Boolean.parseBoolean(parts[1]);
-                } else {
-                    String[] parts = line.split(",");
-                    if (parts.length == 4) {
-                        int row = Integer.parseInt(parts[0]);
-                        int col = Integer.parseInt(parts[1]);
-                        boolean isRed = Boolean.parseBoolean(parts[2]);
-                        String name = parts[3];
-
-                        Piece newPiece = createPieceByName(name, isRed);
-                        if (newPiece != null) {
-                            pieces[row][col] = newPiece;
-                        }
-                    }
-                }
+                lines.add(line);
             }
-            System.out.println("读档成功！");
         } catch (Exception e) {
             e.printStackTrace();
+            return false;
         }
+
+        Piece[][] loaded = new Piece[ROWS][COLS];
+        boolean turn = redToMove;
+
+        for (String line : lines) {
+            String[] parts = line.split(",");
+            if (parts.length == 2 && parts[0].equals("TURN")) {
+                turn = Boolean.parseBoolean(parts[1]);
+            } else if (parts.length == 4) {
+                int row = Integer.parseInt(parts[0]);
+                int col = Integer.parseInt(parts[1]);
+                boolean isRed = Boolean.parseBoolean(parts[2]);
+                if (!isInside(row, col)) {
+                    continue;
+                }
+                loaded[row][col] = createPieceByName(parts[3], isRed);
+            }
+        }
+
+        for (int row = 0; row < ROWS; row++) {
+            for (int col = 0; col < COLS; col++) {
+                pieces[row][col] = loaded[row][col];
+            }
+        }
+        redToMove = turn;
+        gameover = false;
+        redwin = false;
+        System.out.println("读档成功！");
+        return true;
     }
 
-    // 3. 辅助方法：根据名字翻译成棋子对象
+    // 3. 辅助方法：根据名字翻译成棋子对象（简繁都认）
     private Piece createPieceByName(String name, boolean isRed) {
-        if (name.equals("俥") || name.equals("車")) return new JuPiece(isRed);
-        if (name.equals("馬")) return new MaPiece(isRed);
-        if (name.equals("象") || name.equals("相")) return new XiangPiece(isRed);
-        if (name.equals("士") || name.equals("仕")) return new AdvisorPiece(isRed);
-        if (name.equals("將") || name.equals("帥")) return new GeneralPiece(isRed);
+        if (name.equals("俥") || name.equals("車") || name.equals("车")) return new JuPiece(isRed);
+        if (name.equals("马") || name.equals("馬")) return new MaPiece(isRed);
+        if (name.equals("相") || name.equals("象")) return new XiangPiece(isRed);
+        if (name.equals("仕") || name.equals("士")) return new AdvisorPiece(isRed);
+        if (name.equals("帅") || name.equals("将") || name.equals("帥") || name.equals("將")) return new GeneralPiece(isRed);
         if (name.equals("炮") || name.equals("砲")) return new PaoPiece(isRed);
-        if (name.equals("卒") || name.equals("兵")) return new BingPiece(isRed);
+        if (name.equals("兵") || name.equals("卒")) return new BingPiece(isRed);
         return null;
     }
 }
