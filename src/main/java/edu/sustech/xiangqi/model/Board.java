@@ -147,6 +147,31 @@ public class Board {
         // TODO: 检查走完后己方将帅是否安全
         pieces[fromRow][fromCol] = null;
         pieces[toRow][toCol] = piece;
+        int[][] findgeneral = new int[2][2];
+        int row = 0;
+        boolean generalface = false;
+        for (int i = 0; i < ROWS; i++) {
+            for (int i1 = 0; i1 < COLS; i1++) {
+                Piece find = pieces[i][i1];
+
+                int col = 0;
+                if(find instanceof GeneralPiece){
+                    findgeneral[row][col] = i;
+                    findgeneral[row][col+1] = i1;
+                    row++;
+                }
+
+            }
+        }
+        if(findgeneral[0][1] == findgeneral[1][1] && findgeneral[0][1] != 0 && findgeneral[1][1] != 0
+        && waycount(findgeneral[0][0],findgeneral[1][0],findgeneral[0][1],findgeneral[1][1]) == 0){
+            generalface = true;
+        }
+        if (generalface) {
+            pieces[fromRow][fromCol] = piece;      // 撤回起点
+            pieces[toRow][toCol] = targetPiece;    // 撤回终点，被吃的子要还回去
+            return false;
+        }
         redToMove = !redToMove;
 //如果目标是某一个将或者帅，那么游戏会结束，并打印结果
         if (targetPiece instanceof GeneralPiece){
