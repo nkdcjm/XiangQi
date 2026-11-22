@@ -10,6 +10,10 @@ public class Board {
     public static boolean gameover = false;
     //判断哪一方胜利
     public static boolean redwin = false;
+    //双方被将军
+    public static boolean redthreated = false;
+    public static boolean blackthreated = false;
+
 
     // 存储棋子位置
     private final Piece[][] pieces = new Piece[ROWS][COLS];
@@ -60,6 +64,41 @@ public class Board {
         pieces[6][4] = new BingPiece(true);
         pieces[6][6] = new BingPiece(true);
         pieces[6][8] = new BingPiece(true);
+    }
+    public boolean threat(){
+        if (gameover) {
+            return false;      // 这局已经结束了，没有将军这回事
+        }
+
+        redthreated = false;          // 每次重新算，先清零
+        blackthreated = false;
+
+        int[][] general = findGenerals();
+        if (general[0][1] == 0 || general[1][1] == 0) {
+            return false;             // 有一方的将不在棋盘上
+        }
+
+        for (int i = 0; i < ROWS; i++) {
+            for (int i1 = 0; i1 < COLS; i1++) {
+                Piece p = pieces[i][i1];
+                if (p == null) {
+                    continue;
+                }
+
+                if (p.isRed()) {
+                    // 红子能踩到黑将 -> 黑方被将
+                    if (p.canMove(this, i, i1, general[0][0], general[0][1])) {
+                        blackthreated = true;
+                    }
+                } else {
+                    // 黑子能踩到红帅 -> 红方被将
+                    if (p.canMove(this, i, i1, general[1][0], general[1][1])) {
+                        redthreated = true;
+                    }
+                }
+            }
+        }
+        return redthreated || blackthreated;
     }
 
 
@@ -113,7 +152,32 @@ public class Board {
         return pieces[row][col];
     }
 
+    /**
+     * 找出两个将帅的位置。
+     * 返回 {{第一个找到的行, 列}, {第二个找到的行, 列}}，没找到的位置是 0。
+     */
+    private int[][] findGenerals() {
+        int[][] findgeneral = new int[2][2];
+        int row = 0;
+        for (int i = 0; i < ROWS; i++) {
+            for (int i1 = 0; i1 < COLS; i1++) {
+                Piece find = pieces[i][i1];
+
+                int col = 0;
+                if(find instanceof GeneralPiece){
+                    findgeneral[row][col] = i;
+                    findgeneral[row][col+1] = i1;
+                    row++;
+                }
+
+            }
+        }
+        return findgeneral;
+    }
+
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {
+        redthreated = false;
+        blackthreated = false;
 
         if(gameover){
 
@@ -149,24 +213,11 @@ public class Board {
         // TODO: 检查走完后己方将帅是否安全
         pieces[fromRow][fromCol] = null;
         pieces[toRow][toCol] = piece;
-        //用二维数组找到将和帅的坐标
-        int[][] findgeneral = new int[2][2];
-        int row = 0;
+
+
+        //走完这一步，两个将帅照面了吗
+        int[][] findgeneral = findGenerals();
         boolean generalface = false;
-        for (int i = 0; i < ROWS; i++) {
-            for (int i1 = 0; i1 < COLS; i1++) {
-                Piece find = pieces[i][i1];
-
-                int col = 0;
-                if(find instanceof GeneralPiece){
-                    findgeneral[row][col] = i;
-                    findgeneral[row][col+1] = i1;
-                    row++;
-                }
-
-            }
-        }
-        //用waycount检验将帅之间是不是空的
         if(findgeneral[0][1] == findgeneral[1][1] && findgeneral[0][1] != 0 && findgeneral[1][1] != 0
         && waycount(findgeneral[0][0],findgeneral[1][0],findgeneral[0][1],findgeneral[1][1]) == 0){
             generalface = true;
@@ -177,6 +228,19 @@ public class Board {
             pieces[toRow][toCol] = targetPiece;    // 撤回终点，被吃的子要还回去
             return false;
         }
+        //如果出现将军，判断谁被将了，如果是送将就不让走
+        if(threat()){
+        if(redToMove && redthreated){
+            pieces[fromRow][fromCol] = piece;      // 撤回起点
+            pieces[toRow][toCol] = targetPiece;    // 撤回终点，被吃的子要还回去
+            return false;
+        }
+        if(!redToMove && blackthreated){
+            pieces[fromRow][fromCol] = piece;      // 撤回起点
+            pieces[toRow][toCol] = targetPiece;    // 撤回终点，被吃的子要还回去
+            return false;
+        }
+        }
         redToMove = !redToMove;
 //如果目标是某一个将或者帅，那么游戏会结束，并打印结果
         if (targetPiece instanceof GeneralPiece){
@@ -185,14 +249,26 @@ public class Board {
             if(!redToMove){
                 redwin = true;
                 System.out.println("红方胜利了");
+                gameover = true;
+                return true;
             }
             else {
                 redwin = false;
                 System.out.println("黑方胜利了");
-            }
-            gameover = true;
-        }
 
+                gameover = true;return true;
+            }
+
+        }
+        if(threat()){
+            if(redthreated){
+                System.out.println("红方被将军");
+            }
+            if(blackthreated){
+                System.out.println("黑方被将军");
+            }
+
+        }
         // TODO: 仅在成功移动后切换回合，并判断将军、胜负等状态
         return true;
     }
