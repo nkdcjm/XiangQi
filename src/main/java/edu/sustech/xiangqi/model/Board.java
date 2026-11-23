@@ -13,8 +13,6 @@ public class Board {
     //双方被将军
     public static boolean redthreated = false;
     public static boolean blackthreated = false;
-
-
     // 存储棋子位置
     private final Piece[][] pieces = new Piece[ROWS][COLS];
     //红方先行
@@ -23,8 +21,16 @@ public class Board {
     public boolean isRedToMove() {
         return redToMove;
     }
+    //判断哪一方被绝杀
 
+
+    //初始化，防止第二局延续上一局的结果直接结束游戏
     public Board() {
+        gameover = false;
+        redwin = false;
+        redthreated = false;
+        blackthreated = false;
+        redToMove = true;
         initializePieces();
     }
 
@@ -102,6 +108,7 @@ public class Board {
     }
 
 
+    //数一数从这个棋子到目标格子之间有几个棋子
     public int waycount (int fromRow , int toRow, int fromCol, int toCol){
         int count = 0;
         int n = 0;
@@ -141,6 +148,7 @@ public class Board {
     }
 
 
+    //判断棋子是否在棋盘里
     public boolean isInside(int row, int col) {
         return row >= 0 && row < ROWS && col >= 0 && col < COLS;
     }
@@ -152,11 +160,8 @@ public class Board {
         return pieces[row][col];
     }
 
-    /**
-     * 找出两个将帅的位置。
-     * 返回 {{第一个找到的行, 列}, {第二个找到的行, 列}}，没找到的位置是 0。
-     */
-    private int[][] findGenerals() {
+    //找到将和帅的位置，第一项是黑方，第二项是红方
+    public int[][] findGenerals() {
         int[][] findgeneral = new int[2][2];
         int row = 0;
         for (int i = 0; i < ROWS; i++) {
@@ -173,6 +178,92 @@ public class Board {
             }
         }
         return findgeneral;
+    }
+    //检查红方有没有可以走动的棋子
+    public boolean redcanmove(){
+        for (int i = 0; i < ROWS; i++) {
+            for (int i1 = 0; i1 < COLS; i1++) {
+                if(pieces[i][i1] == null || !pieces[i][i1].isRed()){
+                    continue;
+                }
+                Piece p = pieces[i][i1];
+                for (int tr = 0; tr < ROWS; tr++) {
+                    for (int tc = 0; tc < COLS; tc++) {
+                        if (tr == i && tc == i1) {
+                            continue;                     // 原地不算走
+                        }
+                        Piece target = pieces[tr][tc];
+                        if (target != null && target.isRed()) {
+                            continue;                     // 自己人挡着，不能吃
+                        }
+                        if(p.canMove(this,i,i1,tr,tc)){
+                            //试走一步，看看走完自己还被子不被将
+                            pieces[i][i1] = null;
+                            pieces[tr][tc] = p;
+                            threat();
+                            boolean stillcheck = redthreated;
+                            //撤回
+                            pieces[i][i1] = p;
+                            pieces[tr][tc] = target;
+                            if(!stillcheck){
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    //检查黑方有没有能动的棋子
+    public boolean blackcanmove(){
+        for (int i = 0; i < ROWS; i++) {
+            for (int i1 = 0; i1 < COLS; i1++) {
+                if(pieces[i][i1] == null || pieces[i][i1].isRed()){
+                    continue;
+                }
+                Piece p = pieces[i][i1];
+                for (int tr = 0; tr < ROWS; tr++) {
+                    for (int tc = 0; tc < COLS; tc++) {
+                        if (tr == i && tc == i1) {
+                            continue;                     // 原地不算走
+                        }
+                        Piece target = pieces[tr][tc];
+                        if (target != null && !target.isRed()) {
+                            continue;                     // 自己人挡着，不能吃
+                        }
+                        if(p.canMove(this,i,i1,tr,tc)){
+                            //试走一步，看看走完自己还被子不被将
+                            pieces[i][i1] = null;
+                            pieces[tr][tc] = p;
+                            threat();
+                            boolean stillcheck = blackthreated;
+                            //撤回
+                            pieces[i][i1] = p;
+                            pieces[tr][tc] = target;
+                            if(!stillcheck){
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    //红方被绝杀
+    public boolean redkilled(){
+        if(redthreated && !redcanmove()){
+            return true;
+        }
+        return false;
+    }
+    //黑方被绝杀
+    public boolean blackkilled(){
+        if(blackthreated && !blackcanmove()){
+            return true;
+        }
+        return false;
     }
 
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {
@@ -243,6 +334,7 @@ public class Board {
         }
         redToMove = !redToMove;
 //如果目标是某一个将或者帅，那么游戏会结束，并打印结果
+        //这一步理论上走不到，但我不清楚删掉他会不会有什么奇妙的后果，留着吧
         if (targetPiece instanceof GeneralPiece){
             pieces[fromRow][fromCol] = null;
             pieces[toRow][toCol] = piece;
@@ -258,6 +350,23 @@ public class Board {
 
                 gameover = true;return true;
             }
+
+        }
+        //红方胜利结局
+        if(blackkilled()){
+            pieces[fromRow][fromCol] = null;
+            pieces[toRow][toCol] = piece;
+            System.out.println("红方胜利了");
+            gameover = true;
+            redwin = true;
+        }
+        //黑方胜利结局
+        if(redkilled()){
+            pieces[fromRow][fromCol] = null;
+            pieces[toRow][toCol] = piece;
+            System.out.println("黑方胜利了");
+            redwin = false;
+            gameover = true;
 
         }
         if(threat()){
