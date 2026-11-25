@@ -306,7 +306,7 @@ public class LoginFrame extends JFrame {
                 this.dispose(); // 关闭登录窗口
                 // 启动象棋界面
                 Board board = new Board();
-                ChessFrame frame = new ChessFrame(board);
+                ChessFrame frame = new ChessFrame(board,false);
                 ChessController controller = new ChessController(board, frame.getBoardPanel());
                 frame.getBoardPanel().addMouseListener(controller);
                 frame.setVisible(true);
