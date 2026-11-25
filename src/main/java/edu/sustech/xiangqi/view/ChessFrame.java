@@ -17,7 +17,11 @@ public class ChessFrame extends JFrame {
     private Rectangle normalBounds = null;
     private boolean isFullScreen = false;
 
-    public ChessFrame(Board board) {
+    public ChessFrame(Board board){
+        this(board,false);
+    }
+
+    public ChessFrame(Board board,boolean isGuest) {
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -162,39 +166,41 @@ public class ChessFrame extends JFrame {
 
         // 字体样式，用于右侧按钮
         Font sideBtnFont = new Font("楷体", Font.BOLD, 18);
-        //存档
-        JButton saveBtn = new JButton("存档");
-        saveBtn.setBounds(10, 50, 80, 45);
-        saveBtn.setBackground(new Color(40, 40, 40));
-        saveBtn.setForeground(new Color(255, 215, 0));
-        saveBtn.setFont(sideBtnFont);
-        saveBtn.setFocusPainted(false);
-        saveBtn.setBorderPainted(false);
-        saveBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        saveBtn.addActionListener(e -> {
-            // 弹出一个输入框，让玩家选择存在哪个位置
-            String input = JOptionPane.showInputDialog(this, "请输入存档位 (1, 2, 或 3):", "选择存档位", JOptionPane.QUESTION_MESSAGE);
-            if (input != null && (input.matches("[1-6]"))) {
-                board.saveGame("save" + input + ".txt"); // 存为 save1.txt 或 save2.txt
-                JOptionPane.showMessageDialog(this, "成功存入存档位 " + input + "！", "提示", JOptionPane.INFORMATION_MESSAGE);
-            }
-        });
-        rightPanel.add(saveBtn);
-        //读档
-        JButton loadBtn = new JButton("读档");
-        loadBtn.setBounds(10, 110, 80, 45);
-        loadBtn.setBackground(new Color(40, 40, 40));
-        loadBtn.setForeground(new Color(255, 215, 0));
-        loadBtn.setFont(sideBtnFont);
-        loadBtn.setFocusPainted(false);
-        loadBtn.setBorderPainted(false);
-        loadBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        loadBtn.addActionListener(e -> {
-            // 不再直接读档，而是打开我们刚写好的带缩略图的弹窗！
-            LoadGameDialog dialog = new LoadGameDialog(this, board, boardPanel);
-            dialog.setVisible(true); // 显示弹窗
-        });
-        rightPanel.add(loadBtn);
+        if(!isGuest){
+            //存档
+            JButton saveBtn = new JButton("存档");
+            saveBtn.setBounds(10, 50, 80, 45);
+            saveBtn.setBackground(new Color(40, 40, 40));
+            saveBtn.setForeground(new Color(255, 215, 0));
+            saveBtn.setFont(sideBtnFont);
+            saveBtn.setFocusPainted(false);
+            saveBtn.setBorderPainted(false);
+            saveBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            saveBtn.addActionListener(e -> {
+                // 弹出一个输入框，让玩家选择存在哪个位置
+                String input = JOptionPane.showInputDialog(this, "请输入存档位 (1, 2, 或 3):", "选择存档位", JOptionPane.QUESTION_MESSAGE);
+                if (input != null && (input.matches("[1-6]"))) {
+                    board.saveGame("save" + input + ".txt"); // 存为 save1.txt 或 save2.txt
+                    JOptionPane.showMessageDialog(this, "成功存入存档位 " + input + "！", "提示", JOptionPane.INFORMATION_MESSAGE);
+                }
+            });
+            rightPanel.add(saveBtn);
+            //读档
+            JButton loadBtn = new JButton("读档");
+            loadBtn.setBounds(10, 110, 80, 45);
+            loadBtn.setBackground(new Color(40, 40, 40));
+            loadBtn.setForeground(new Color(255, 215, 0));
+            loadBtn.setFont(sideBtnFont);
+            loadBtn.setFocusPainted(false);
+            loadBtn.setBorderPainted(false);
+            loadBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            loadBtn.addActionListener(e -> {
+                // 不再直接读档，而是打开我们刚写好的带缩略图的弹窗！
+                LoadGameDialog dialog = new LoadGameDialog(this, board, boardPanel);
+                dialog.setVisible(true); // 显示弹窗
+            });
+            rightPanel.add(loadBtn);
+        }
 
         // 6. 拼装界面
         mainPanel.add(titleBar, BorderLayout.NORTH);

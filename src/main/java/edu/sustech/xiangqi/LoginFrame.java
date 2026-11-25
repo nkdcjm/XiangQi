@@ -213,29 +213,29 @@ public class LoginFrame extends JFrame {
             }
         };
 
-// 设置位置和大小（宽150，高35）
+        // 设置位置和大小（宽150，高35）
         guestBtn.setBounds(centerX - 75, startY + 250, 150, 35);
 
-// 彻底清空系统默认样式，全靠我们手绘
+        // 彻底清空系统默认样式，全靠我们手绘
         guestBtn.setOpaque(false);
         guestBtn.setContentAreaFilled(false);
         guestBtn.setBorderPainted(false);
         guestBtn.setFocusPainted(false);
 
-// 🌟 核心：加上这行，鼠标移上去才会变成小手！
+        // 🌟 核心：加上这行，鼠标移上去才会变成小手！
         guestBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-// 点击逻辑：直接进入游戏
+        // 点击逻辑：直接进入游戏
         guestBtn.addActionListener(e -> {
             this.dispose();
             Board board = new Board();
-            ChessFrame frame = new ChessFrame(board);
+            ChessFrame frame = new ChessFrame(board,true);//验证是否为游客
             ChessController controller = new ChessController(board, frame.getBoardPanel());
             frame.getBoardPanel().addMouseListener(controller);
             frame.setVisible(true);
         });
 
-// 添加到背景面板
+        // 添加到背景面板
         bgPanel.add(guestBtn);
 
         // --- 右上角关闭按钮 (两张刀剑图特效版) ---
