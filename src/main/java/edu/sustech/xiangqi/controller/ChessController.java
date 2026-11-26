@@ -3,6 +3,7 @@ package edu.sustech.xiangqi.controller;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.model.Piece;
 import edu.sustech.xiangqi.view.BoardPanel;
+import edu.sustech.xiangqi.view.ChessFrame;
 
 import javax.swing.SwingUtilities;
 import java.awt.Point;
@@ -63,6 +64,12 @@ public class ChessController extends MouseAdapter {
         // 移动失败时保留选择，用户可以继续选择其他落点
         if (board.tryMove(selectedRow, selectedCol, row, col)) {
             clearSelection();
+        }
+
+        //通知界面更新
+        ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);
+        if (frame != null) {
+            frame.updateGameInfo();
         }
     }
 

@@ -1,6 +1,7 @@
 package edu.sustech.xiangqi.view;
 
 import edu.sustech.xiangqi.model.Board;
+import edu.sustech.xiangqi.model.Piece;
 
 import javax.swing.*;
 import java.awt.*;
@@ -8,7 +9,13 @@ import java.awt.event.*;
 
 public class ChessFrame extends JFrame {
     // 核心组件：棋盘面板
+    private Board board;
     private final BoardPanel boardPanel;
+    //用来在后面更新界面
+    private JLabel turnLabel;       // 回合文字
+    private JLabel roundLabel;      // 第几回合
+    private JTextArea redLostArea;  // 红方阵亡区
+    private JTextArea blackLostArea;// 黑方阵亡区
 
     // 拖拽用的起点
     private Point origin;
@@ -22,6 +29,7 @@ public class ChessFrame extends JFrame {
     }
 
     public ChessFrame(Board board,boolean isGuest) {
+        this.board=board;
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -202,10 +210,41 @@ public class ChessFrame extends JFrame {
             rightPanel.add(loadBtn);
         }
 
-        // 6. 拼装界面
+        // 阵亡区（放在右侧下方，中间留空）
+        JLabel redLostTitle = new JLabel("红方阵亡:");
+        redLostTitle.setBounds(20, 450, 80, 20);
+        redLostTitle.setForeground(new Color(200, 200, 200));
+        redLostTitle.setFont(new Font("微软雅黑", Font.BOLD, 12));
+        rightPanel.add(redLostTitle);
+
+        redLostArea = new JTextArea();
+        redLostArea.setBounds(10, 475, 100, 180);
+        redLostArea.setBackground(new Color(35, 35, 35));
+        redLostArea.setForeground(new Color(220, 50, 50));
+        redLostArea.setEditable(false);
+        redLostArea.setLineWrap(true);
+        redLostArea.setFont(new Font("楷体", Font.BOLD, 14));
+        rightPanel.add(redLostArea);
+
+        JLabel blackLostTitle = new JLabel("黑方阵亡:");
+        blackLostTitle.setBounds(20, 680, 80, 20);
+        blackLostTitle.setForeground(new Color(200, 200, 200));
+        blackLostTitle.setFont(new Font("微软雅黑", Font.BOLD, 12));
+        rightPanel.add(blackLostTitle);
+
+        blackLostArea = new JTextArea();
+        blackLostArea.setBounds(10, 705, 100, 180);
+        blackLostArea.setBackground(new Color(35, 35, 35));
+        blackLostArea.setForeground(Color.WHITE);
+        blackLostArea.setEditable(false);
+        blackLostArea.setLineWrap(true);
+        blackLostArea.setFont(new Font("楷体", Font.BOLD, 14));
+        rightPanel.add(blackLostArea);
+
+        //拼装
         mainPanel.add(titleBar, BorderLayout.NORTH);
         mainPanel.add(boardPanel, BorderLayout.CENTER);
-        mainPanel.add(rightPanel,BorderLayout.EAST);
+        mainPanel.add(rightPanel, BorderLayout.EAST);
 
         // 7. 交互逻辑：拖拽与拉伸
         // 7.1 顶部标题栏拖拽 (支持全屏状态下拖拽退出全屏)
@@ -298,5 +337,20 @@ public class ChessFrame extends JFrame {
 
     public BoardPanel getBoardPanel() {
         return boardPanel;
+    }
+
+    public void updateGameInfo() {
+
+        if (redLostArea != null && board.redCaptured != null) {
+            StringBuilder redText = new StringBuilder();
+            for (Piece p : board.redCaptured) redText.append(p.getName()).append(" ");
+            redLostArea.setText(redText.toString());
+        }
+
+        if (blackLostArea != null && board.blackCaptured != null) {
+            StringBuilder blackText = new StringBuilder();
+            for (Piece p : board.blackCaptured) blackText.append(p.getName()).append(" ");
+            blackLostArea.setText(blackText.toString());
+        }
     }
 }

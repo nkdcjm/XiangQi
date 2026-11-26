@@ -78,6 +78,74 @@ public final class BoardPanel extends JPanel {
         // 3. 画棋子（你原本的代码）
         drawPieces(g);
 
+        // 计算棋盘边界位置
+        int startX = (getWidth() - (Board.COLS - 1) * CELL_SIZE) / 2;
+        int startY = (getHeight() - (Board.ROWS - 1) * CELL_SIZE) / 2;
+        int boardWidth = (Board.COLS - 1) * CELL_SIZE;
+        int boardHeight = (Board.ROWS - 1) * CELL_SIZE;
+        int avatarSize = 70; // 头像的大小
+
+        // 1. 画回合文字 (棋盘正上方居中)
+        g.setFont(new Font("楷体", Font.BOLD, 28));
+        String turnText = board.isRedToMove() ? "红方走棋" : "黑方走棋";
+        String roundText = "第 " + board.roundCount + " 回合";
+
+        // 计算居中的 X 坐标
+        FontMetrics fm = g.getFontMetrics();
+        int turnX = (getWidth() - fm.stringWidth(turnText)) / 2;
+
+        if (board.isRedToMove()) {
+            g.setColor(new Color(255, 215, 0)); // 金色
+        } else {
+            g.setColor(Color.WHITE); // 白色
+        }
+        g.drawString(turnText, turnX, startY - 65); // 画在棋盘上方
+
+        // 画回合数
+        g.setFont(new Font("微软雅黑", Font.BOLD, 18));
+        g.setColor(Color.LIGHT_GRAY);
+        int roundX = (getWidth() - g.getFontMetrics().stringWidth(roundText)) / 2;
+        g.drawString(roundText, roundX, startY - 35);
+
+        // 2. 画黑方头像 (左上方，棋盘外侧)
+        try {
+            Image blackImg = new ImageIcon("avatar_black.png").getImage();
+            if (blackImg != null && blackImg.getWidth(null) > 0) {
+                int bx = startX - avatarSize - 20;
+                int by = startY-avatarSize-15;
+                g.drawImage(blackImg, bx, by, avatarSize, avatarSize, this);
+
+                // 画银色圆框
+                g.setColor(new Color(200, 200, 200));
+                g.setStroke(new BasicStroke(3));
+                g.drawOval(bx, by, avatarSize, avatarSize);
+
+                // 加个“黑”字
+                g.setFont(new Font("楷体", Font.BOLD, 16));
+                g.drawString("黑方", bx + 15, by + avatarSize + 20);
+            }
+        } catch (Exception e) {}
+
+        // 3. 画红方头像 (左下方，棋盘外侧)
+        try {
+            Image redImg = new ImageIcon("avatar_red.png").getImage();
+            if (redImg != null && redImg.getWidth(null) > 0) {
+                int rx = startX - avatarSize - 20;
+                int ry = startY + boardHeight +15;
+                g.drawImage(redImg, rx, ry, avatarSize, avatarSize, this);
+
+                // 画金色圆框
+                g.setColor(new Color(255, 215, 0));
+                g.setStroke(new BasicStroke(3));
+                g.drawOval(rx, ry, avatarSize, avatarSize);
+
+                // 加个“红”字
+                g.setFont(new Font("楷体", Font.BOLD, 16));
+                g.setColor(new Color(220, 50, 50));
+                g.drawString("红方", rx + 15, ry - 10);
+            }
+        } catch (Exception e) {}
+
         g.dispose();
     }
 
@@ -182,7 +250,7 @@ public final class BoardPanel extends JPanel {
 
         // 计算格子大小：留出相当于2个格子的总边距（保证四周有留白）
         // Math.min 保证取宽和高里较小的比例，这样格子永远是正方形（长宽比不变）
-        CELL_SIZE = Math.min(w / (cols + 2), h / (rows + 2));
+        CELL_SIZE = Math.min(w / (cols + 4), h / (rows + 4));
 
         if (CELL_SIZE <= 0) CELL_SIZE = 1;
 

@@ -3,6 +3,11 @@ package edu.sustech.xiangqi.model;
 // 保存棋盘数据，并统一检查和执行移动
 
 public class Board {
+    // 记录当前是第几回合
+    public int roundCount = 1;
+    // 记录阵亡的棋子
+    public java.util.List<Piece> redCaptured = new java.util.ArrayList<>();
+    public java.util.List<Piece> blackCaptured = new java.util.ArrayList<>();
     // 定义棋盘大小
     public static final int ROWS = 10;
     public static final int COLS = 9;
@@ -333,7 +338,18 @@ public class Board {
         }
         }
         redToMove = !redToMove;
-//如果目标是某一个将或者帅，那么游戏会结束，并打印结果
+        //插入开始：记录阵亡和回合数
+        if (targetPiece != null) {
+            if (targetPiece.isRed()) {
+                redCaptured.add(targetPiece);
+            } else {
+                blackCaptured.add(targetPiece);
+            }
+        }
+        if(redToMove){
+            roundCount++;
+        }
+        //如果目标是某一个将或者帅，那么游戏会结束，并打印结果
         //这一步理论上走不到，但我不清楚删掉他会不会有什么奇妙的后果，留着吧
         if (targetPiece instanceof GeneralPiece){
             pieces[fromRow][fromCol] = null;
