@@ -64,6 +64,16 @@ public class ChessController extends MouseAdapter {
         // 移动失败时保留选择，用户可以继续选择其他落点
         if (board.tryMove(selectedRow, selectedCol, row, col)) {
             clearSelection();
+
+            // 重新算一遍将军标记：tryMove 里试走用的 threat() 会覆盖它
+            board.threat();
+
+            // 走完这一步，谁被将军就弹对应颜色的「将军」
+            if (Board.blackthreated) {
+                boardPanel.showjiangjun(true);    // 黑方被将 -> 红字
+            } else if (Board.redthreated) {
+                boardPanel.showjiangjun(false);   // 红方被将 -> 黑字
+            }
         }
 
         //通知界面更新

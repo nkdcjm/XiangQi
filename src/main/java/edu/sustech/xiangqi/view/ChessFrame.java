@@ -263,7 +263,14 @@ public class ChessFrame extends JFrame {
                 System.out.println("红方认输，比赛结束");
             }
             else System.out.println("黑方认输，比赛结束");
+
+            Board.redwin = !board.isRedToMove();
             Board.gameover = true;
+
+            // 认输的一方「甘拜下风」：用他自己那方的颜色
+            boardPanel.showganbai();
+            boardPanel.repaint();
+            updateGameInfo();
         });
         rightPanel.add(giveupbtn);
 
@@ -278,6 +285,9 @@ public class ChessFrame extends JFrame {
         peacebtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         peacebtn.addActionListener(e -> {
             Board.gameover = true;
+            if(Board.gameover){
+                return;
+            }
             System.out.println("双方平局，世界和平");
         });
         rightPanel.add(peacebtn);

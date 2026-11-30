@@ -23,9 +23,26 @@ public final class BoardPanel extends JPanel {
     private int highlightedRow = -1;
     private int highlightedCol = -1;
 
+    // ---- 将军 / 甘拜下风 动画 ----
+    private final Image jiangjunred;      // 黑方被将时用（红字）
+    private final Image jiangjunblack;    // 红方被将时用（黑字）
+    private final Image ganbaired;        // 红方认输用
+    private final Image ganbaiblack;      // 黑方认输用
+    private Image jiangjunimg;
+    private boolean isganbai = false;     // true = 当前弹的是「甘拜下风」
+    private long jiangjunstart;
+    private boolean jiangjunon = false;
+    private final javax.swing.Timer jiangjuntimer = new javax.swing.Timer(16, e -> repaint());
+    private int jiangjunw = 460;
+    private int jiangjunh = 460;
+
     public JLabel label;//点中棋子的面板展现
     public BoardPanel(Board board) {
         this.board = board;
+        jiangjunred = new ImageIcon("jiangjun_red_kai.png").getImage();
+        jiangjunblack = new ImageIcon("jiangjun_black_kai.png").getImage();
+        ganbaired = new ImageIcon("ganbai_red.png").getImage();
+        ganbaiblack = new ImageIcon("ganbai_black.png").getImage();
         setBackground(new Color(239, 218, 179));
 //        setPreferredSize(new Dimension(   //固定面板大小
 //                MARGIN * 2 + CELL_SIZE * (Board.COLS - 1),
@@ -146,7 +163,94 @@ public final class BoardPanel extends JPanel {
             }
         } catch (Exception e) {}
 
+        // 4. 将军（弹一下就走） / 甘拜下风（一直挂着）
+        if (jiangjunon) {
+            if (isganbai) {
+                // 认输之后常驻：入场缩一下，之后静止，只有 gameover 重置才收
+                if (!Board.gameover) {
+                    jiangjunon = false;
+                    jiangjuntimer.stop();
+                } else {
+                    long t = System.currentTimeMillis() - jiangjunstart;
+                    float scale = 1f;
+                    if (t < 150) {
+                        float k = t / 150f;
+                        scale = 1.6f - 0.6f * k;
+                    } else {
+                        jiangjuntimer.stop();     // 入场结束，停下挂着
+                    }
+                    int w = (int) (jiangjunw * scale);
+                    int h = (int) (jiangjunh * scale);
+                    int jx = (getWidth() - w) / 2;
+                    int jy = (getHeight() - h) / 2;
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.drawImage(jiangjunimg, jx, jy, w, h, this);
+                    g2.dispose();
+                }
+            } else {
+                long t = System.currentTimeMillis() - jiangjunstart;
+
+                if (t >= 650) {
+                    jiangjunon = false;
+                    jiangjuntimer.stop();
+                } else {
+                    float scale;
+                    float alpha;
+
+                    if (t < 150) {
+                        float k = t / 150f;
+                        scale = 1.6f - 0.6f * k;
+                        alpha = 1f;
+                    } else if (t < 550) {
+                        scale = 1.0f;
+                        alpha = 1f;
+                    } else {
+                        scale = 1.0f;
+                        alpha = 1f - (t - 550) / 100f;
+                    }
+
+                    int w = (int) (jiangjunw * scale);
+                    int h = (int) (jiangjunh * scale);
+                    int jx = (getWidth() - w) / 2;
+                    int jy = (getHeight() - h) / 2;
+
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+                    g2.drawImage(jiangjunimg, jx, jy, w, h, this);
+                    g2.dispose();
+                }
+            }
+        }
+
         g.dispose();
+    }
+
+    // 弹「将军」：red 为 true 用红字（黑方被将），false 用黑字（红方被将）
+    public void showjiangjun(boolean red) {
+        jiangjunimg = red ? jiangjunred : jiangjunblack;
+        isganbai = false;
+        jiangjunw = 520;
+        // 两张图比例不同：红 700x435，黑 700x467
+        jiangjunh = red ? 323 : 347;
+        jiangjunstart = System.currentTimeMillis();
+        jiangjunon = true;
+        jiangjuntimer.start();
+    }
+
+    // 弹「甘拜下风」：认输的是该走的那一方，用他自己那方的颜色
+    // 只在游戏结束时才会显示
+    public void showganbai() {
+        if (!Board.gameover) {
+            return;
+        }
+        boolean red = board.isRedToMove();          // 认输方 = 该走方
+        jiangjunimg = red ? ganbaired : ganbaiblack;
+        isganbai = true;
+        jiangjunw = 520;
+        jiangjunh = (int) (520 * 467.0 / 700.0);     // 按原图 700x467 的比例
+        jiangjunstart = System.currentTimeMillis();
+        jiangjunon = true;
+        jiangjuntimer.start();                       // 入场动画需要刷新
     }
 
     private void drawBoard(Graphics2D g) {
