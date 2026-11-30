@@ -28,8 +28,10 @@ public final class BoardPanel extends JPanel {
     private final Image jiangjunblack;    // 红方被将时用（黑字）
     private final Image ganbaired;        // 红方认输用
     private final Image ganbaiblack;      // 黑方认输用
+    private final Image heqipeace;        // 同意和棋：世界和平
+    private final Image heqicruel;        // 拒绝和棋：赶尽杀绝
     private Image jiangjunimg;
-    private boolean isganbai = false;     // true = 当前弹的是「甘拜下风」
+    private boolean ispersist = false;    // true = 常驻型（甘拜下风 / 世界和平）
     private long jiangjunstart;
     private boolean jiangjunon = false;
     private final javax.swing.Timer jiangjuntimer = new javax.swing.Timer(16, e -> repaint());
@@ -43,6 +45,8 @@ public final class BoardPanel extends JPanel {
         jiangjunblack = new ImageIcon("jiangjun_black_kai.png").getImage();
         ganbaired = new ImageIcon("ganbai_red.png").getImage();
         ganbaiblack = new ImageIcon("ganbai_black.png").getImage();
+        heqipeace = new ImageIcon("heqi_peace.png").getImage();
+        heqicruel = new ImageIcon("heqi_cruel.png").getImage();
         setBackground(new Color(239, 218, 179));
 //        setPreferredSize(new Dimension(   //固定面板大小
 //                MARGIN * 2 + CELL_SIZE * (Board.COLS - 1),
@@ -165,7 +169,7 @@ public final class BoardPanel extends JPanel {
 
         // 4. 将军（弹一下就走） / 甘拜下风（一直挂着）
         if (jiangjunon) {
-            if (isganbai) {
+            if (ispersist) {
                 // 认输之后常驻：入场缩一下，之后静止，只有 gameover 重置才收
                 if (!Board.gameover) {
                     jiangjunon = false;
@@ -228,7 +232,7 @@ public final class BoardPanel extends JPanel {
     // 弹「将军」：red 为 true 用红字（黑方被将），false 用黑字（红方被将）
     public void showjiangjun(boolean red) {
         jiangjunimg = red ? jiangjunred : jiangjunblack;
-        isganbai = false;
+        ispersist = false;
         jiangjunw = 520;
         // 两张图比例不同：红 700x435，黑 700x467
         jiangjunh = red ? 323 : 347;
@@ -245,12 +249,28 @@ public final class BoardPanel extends JPanel {
         }
         boolean red = board.isRedToMove();          // 认输方 = 该走方
         jiangjunimg = red ? ganbaired : ganbaiblack;
-        isganbai = true;
+        ispersist = true;
         jiangjunw = 520;
         jiangjunh = (int) (520 * 467.0 / 700.0);     // 按原图 700x467 的比例
         jiangjunstart = System.currentTimeMillis();
         jiangjunon = true;
         jiangjuntimer.start();                       // 入场动画需要刷新
+    }
+
+    // 和棋：agreed=true 显示「世界和平」并常驻；false 显示「赶尽杀绝」弹一下就收
+    public void showpeace(boolean agreed) {
+        if (agreed) {
+            jiangjunimg = heqipeace;
+            ispersist = true;
+        } else {
+            jiangjunimg = heqicruel;
+            ispersist = false;
+        }
+        jiangjunw = 520;
+        jiangjunh = 323;                             // 两张图都是 700x433
+        jiangjunstart = System.currentTimeMillis();
+        jiangjunon = true;
+        jiangjuntimer.start();
     }
 
     private void drawBoard(Graphics2D g) {

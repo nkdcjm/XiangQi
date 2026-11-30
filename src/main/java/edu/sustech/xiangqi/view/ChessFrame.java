@@ -284,11 +284,30 @@ public class ChessFrame extends JFrame {
         peacebtn.setBorderPainted(false);
         peacebtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         peacebtn.addActionListener(e -> {
-            Board.gameover = true;
-            if(Board.gameover){
+            if (Board.gameover) {
                 return;
             }
-            System.out.println("双方平局，世界和平");
+
+            // 该走的一方是请求方，另一方来决定
+            String asker = board.isRedToMove() ? "红方" : "黑方";
+            String answer = board.isRedToMove() ? "黑方" : "红方";
+
+            int choice = JOptionPane.showConfirmDialog(
+                    this,
+                    asker + "请求和棋，" + answer + "是否同意？",
+                    "和棋请求",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE);
+
+            if (choice == JOptionPane.YES_OPTION) {
+                Board.gameover = true;
+                System.out.println("双方同意和棋，比赛结束");
+                boardPanel.showpeace(true);      // 世界和平，常驻
+                boardPanel.repaint();
+                updateGameInfo();
+            } else {
+                boardPanel.showpeace(false);     // 赶尽杀绝，弹一下就收
+            }
         });
         rightPanel.add(peacebtn);
 
