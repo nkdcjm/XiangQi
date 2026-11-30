@@ -210,6 +210,78 @@ public class ChessFrame extends JFrame {
             rightPanel.add(loadBtn);
         }
 
+        // 悔棋按钮（所有模式都可见）
+        JButton newBtn = new JButton("悔棋");
+        newBtn.setBounds(10, 170, 80, 45);
+        newBtn.setBackground(new Color(40, 40, 40));
+        newBtn.setForeground(new Color(255, 215, 0));
+        newBtn.setFont(sideBtnFont);
+        newBtn.setFocusPainted(false);
+        newBtn.setBorderPainted(false);
+        newBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        newBtn.addActionListener(e -> {
+            if(Board.gameover){
+                return;
+            }
+            if (board.undo()) {
+                boardPanel.repaint();
+                updateGameInfo();
+            }
+        });
+        rightPanel.add(newBtn);
+
+        // 重开按钮（所有模式都可见）
+        JButton restartbtn = new JButton("重开");
+        restartbtn.setBounds(10, 230, 80, 45);
+        restartbtn.setBackground(new Color(40, 40, 40));
+        restartbtn.setForeground(new Color(255, 215, 0));
+        restartbtn.setFont(sideBtnFont);
+        restartbtn.setFocusPainted(false);
+        restartbtn.setBorderPainted(false);
+        restartbtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        restartbtn.addActionListener(e -> {
+            board.peace();
+            boardPanel.repaint();
+            updateGameInfo();
+        });
+        rightPanel.add(restartbtn);
+
+        // 认输按钮（所有模式都可见）
+        JButton giveupbtn = new JButton("认输");
+        giveupbtn.setBounds(10, 290, 80, 45);
+        giveupbtn.setBackground(new Color(40, 40, 40));
+        giveupbtn.setForeground(new Color(255, 215, 0));
+        giveupbtn.setFont(sideBtnFont);
+        giveupbtn.setFocusPainted(false);
+        giveupbtn.setBorderPainted(false);
+        giveupbtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        giveupbtn.addActionListener(e -> {
+            if(Board.gameover){
+                return;
+            }
+            if(board.isRedToMove()){
+                System.out.println("红方认输，比赛结束");
+            }
+            else System.out.println("黑方认输，比赛结束");
+            Board.gameover = true;
+        });
+        rightPanel.add(giveupbtn);
+
+        // 和棋按钮（所有模式都可见）
+        JButton peacebtn = new JButton("和棋");
+        peacebtn.setBounds(10, 350, 80, 45);
+        peacebtn.setBackground(new Color(40, 40, 40));
+        peacebtn.setForeground(new Color(255, 215, 0));
+        peacebtn.setFont(sideBtnFont);
+        peacebtn.setFocusPainted(false);
+        peacebtn.setBorderPainted(false);
+        peacebtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        peacebtn.addActionListener(e -> {
+            Board.gameover = true;
+            System.out.println("双方平局，世界和平");
+        });
+        rightPanel.add(peacebtn);
+
         // 阵亡区（放在右侧下方，中间留空）
         JLabel redLostTitle = new JLabel("红方阵亡:");
         redLostTitle.setBounds(20, 450, 80, 20);

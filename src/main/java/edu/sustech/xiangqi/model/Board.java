@@ -8,6 +8,13 @@ public class Board {
     // 记录阵亡的棋子
     public java.util.List<Piece> redCaptured = new java.util.ArrayList<>();
     public java.util.List<Piece> blackCaptured = new java.util.ArrayList<>();
+
+    // 上一步的记录（只够悔一步）
+    private boolean haslast = false;
+    private int lastfromrow, lastfromcol;
+    private int lasttorow, lasttocol;
+    private Piece lasteaten;          // 没吃子就是 null
+    private boolean lastred;
     // 定义棋盘大小
     public static final int ROWS = 10;
     public static final int COLS = 9;
@@ -337,6 +344,15 @@ public class Board {
             return false;
         }
         }
+        // 记下这一步，供悔棋用
+        haslast = true;
+        lastfromrow = fromRow;
+        lastfromcol = fromCol;
+        lasttorow = toRow;
+        lasttocol = toCol;
+        lasteaten = targetPiece;
+        lastred = piece.isRed();
+
         redToMove = !redToMove;
         //插入开始：记录阵亡和回合数
         if (targetPiece != null) {
@@ -396,6 +412,61 @@ public class Board {
         }
         // TODO: 仅在成功移动后切换回合，并判断将军、胜负等状态
         return true;
+    }
+
+    // 悔棋：把最后一步退回去（只够悔一步）
+    public boolean undo() {
+        if (!haslast) {
+            return false;
+        }
+
+        pieces[lastfromrow][lastfromcol] = pieces[lasttorow][lasttocol];
+        pieces[lasttorow][lasttocol] = lasteaten;
+
+        if (lasteaten != null) {
+            if (lasteaten.isRed()) {
+                redCaptured.remove(lasteaten);
+            } else {
+                blackCaptured.remove(lasteaten);
+            }
+        }
+
+        redToMove = lastred;
+        if (!lastred) {
+            roundCount--;
+        }
+        gameover = false;
+        redwin = false;
+        haslast = false;
+        return true;
+    }
+    // 重新开始
+    public void peace(){
+        // 1. 清空棋盘
+        for (int row = 0; row < ROWS; row++) {
+            for (int col = 0; col < COLS; col++) {
+                pieces[row][col] = null;
+            }
+        }
+
+        // 2. 把初始棋子摆回去
+        initializePieces();
+
+        // 3. 回合数归 1
+        roundCount = 1;
+
+        // 4. 吃子名单清空
+        redCaptured.clear();
+        blackCaptured.clear();
+
+        // 5. 其他状态归零
+        gameover = false;
+        redwin = false;
+        redToMove = true;
+        redthreated = false;
+        blackthreated = false;
+        haslast = false;
+
     }
 
     // 1. 存档方法
