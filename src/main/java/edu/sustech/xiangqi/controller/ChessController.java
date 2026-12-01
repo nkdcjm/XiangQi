@@ -68,10 +68,12 @@ public class ChessController extends MouseAdapter {
             // 重新算一遍将军标记：tryMove 里试走用的 threat() 会覆盖它
             board.threat();
 
-            // 走完这一步，谁被将军就弹对应颜色的「将军」
-            if (Board.blackthreated) {
+            if (Board.gameover) {
+                // 有人被绝杀（或将被吃）：出胜利界面
+                boardPanel.showwin(Board.redwin);
+            } else if (Board.blackthreated && !board.blackkilled) {
                 boardPanel.showjiangjun(true);    // 黑方被将 -> 红字
-            } else if (Board.redthreated) {
+            } else if (Board.redthreated && !board.redkilled) {
                 boardPanel.showjiangjun(false);   // 红方被将 -> 黑字
             }
         }

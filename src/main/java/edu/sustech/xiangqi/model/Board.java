@@ -34,7 +34,8 @@ public class Board {
         return redToMove;
     }
     //判断哪一方被绝杀
-
+    public boolean redkilled;
+    public boolean blackkilled;
 
     //初始化，防止第二局延续上一局的结果直接结束游戏
     public Board() {
@@ -266,16 +267,16 @@ public class Board {
     //红方被绝杀
     public boolean redkilled(){
         if(redthreated && !redcanmove()){
-            return true;
+            return this.redkilled = true;
         }
-        return false;
+        return this.redkilled = false;
     }
     //黑方被绝杀
     public boolean blackkilled(){
         if(blackthreated && !blackcanmove()){
-            return true;
+            return this.blackkilled = true;
         }
-        return false;
+        return this.blackkilled = false;
     }
 
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {

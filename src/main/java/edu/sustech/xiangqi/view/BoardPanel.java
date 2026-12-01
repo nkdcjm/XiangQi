@@ -30,6 +30,8 @@ public final class BoardPanel extends JPanel {
     private final Image ganbaiblack;      // 黑方认输用
     private final Image heqipeace;        // 同意和棋：世界和平
     private final Image heqicruel;        // 拒绝和棋：赶尽杀绝
+    private final Image winred;           // 红方胜利：谈笑破敌
+    private final Image winblack;         // 黑方胜利：落子封侯
     private Image jiangjunimg;
     private boolean ispersist = false;    // true = 常驻型（甘拜下风 / 世界和平）
     private long jiangjunstart;
@@ -47,6 +49,8 @@ public final class BoardPanel extends JPanel {
         ganbaiblack = new ImageIcon("ganbai_black.png").getImage();
         heqipeace = new ImageIcon("heqi_peace.png").getImage();
         heqicruel = new ImageIcon("heqi_cruel.png").getImage();
+        winred = new ImageIcon("win_red.png").getImage();
+        winblack = new ImageIcon("win_black.png").getImage();
         setBackground(new Color(239, 218, 179));
 //        setPreferredSize(new Dimension(   //固定面板大小
 //                MARGIN * 2 + CELL_SIZE * (Board.COLS - 1),
@@ -268,6 +272,18 @@ public final class BoardPanel extends JPanel {
         }
         jiangjunw = 520;
         jiangjunh = 323;                             // 两张图都是 700x433
+        jiangjunstart = System.currentTimeMillis();
+        jiangjunon = true;
+        jiangjuntimer.start();
+    }
+
+    // 胜利界面：redwin=true 用「谈笑破敌」，false 用「落子封侯」
+    // 常驻显示，直到 gameover 被重置（点重开）
+    public void showwin(boolean redwin) {
+        jiangjunimg = redwin ? winred : winblack;
+        ispersist = true;
+        jiangjunw = 520;
+        jiangjunh = 347;                             // 两张图都是 700x467
         jiangjunstart = System.currentTimeMillis();
         jiangjunon = true;
         jiangjuntimer.start();
