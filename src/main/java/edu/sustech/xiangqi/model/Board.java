@@ -503,78 +503,105 @@ public class Board {
     }
 
     // 1. 存档方法
-    public boolean saveGame(String filename) {
-        try (java.io.PrintWriter writer = new java.io.PrintWriter(
-                new java.io.OutputStreamWriter(new java.io.FileOutputStream(filename), "UTF-8"))) {
-            // 第一行存当前该谁走
-            writer.println("TURN," + redToMove);
+    public void saveGame(String filename) {
+        // 1. 用一个 StringBuilder 把所有数据拼成一大段长文字
+        StringBuilder sb = new StringBuilder();
+        // 先把当前该谁走拼进去
+        sb.append("TURN,").append(redToMove).append("\n");
 
-            // 遍历存所有的棋子
-            for (int row = 0; row < ROWS; row++) {
-                for (int col = 0; col < COLS; col++) {
-                    Piece p = pieces[row][col];
-                    if (p != null) {
-                        writer.println(row + "," + col + "," + p.isRed() + "," + p.getName());
-                    }
+        // 遍历整个棋盘，把每一个棋子的位置、颜色、名字拼进去
+        for (int row = 0; row < ROWS; row++) {
+            for (int col = 0; col < COLS; col++) {
+                Piece p = pieces[row][col];
+                if (p != null) {
+                    sb.append(row).append(",").append(col).append(",")
+                            .append(p.isRed()).append(",").append(p.getName()).append("\n");
                 }
             }
-            System.out.println("游戏进度已保存！");
-            return true;
+        }
+
+        // 2. 调用刚才写的工具方法，给这一大段文字算一个指纹
+        String hash = calculateHash(sb.toString());
+
+        // 3. 开始写入文件
+        try (java.io.PrintWriter writer = new java.io.PrintWriter(filename)) {
+            // 第一行：写上 HASH, 加上算出来的指纹（这是防盗门）
+            writer.println("HASH," + hash);
+            // 第二行及以后：写入原本的棋局数据
+            writer.print(sb.toString());
         } catch (Exception e) {
             e.printStackTrace();
-            return false;
         }
     }
 
     // 2. 读档方法
-    public boolean loadGame(String filename) {
+    public void loadGame(String filename) {
         java.io.File file = new java.io.File(filename);
-        if (!file.exists()) {
-            System.out.println("找不到存档文件！");
-            return false;
-        }
+        if (!file.exists()) return; // 文件不存在直接退出
 
-        // 先把文件整个读进内存，解析成功了再动棋盘
-        java.util.List<String> lines = new java.util.ArrayList<>();
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(
-                new java.io.InputStreamReader(new java.io.FileInputStream(file), "UTF-8"))) {
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file))) {
+            // 第一步：校验防盗门（读取第一行的指纹）
+            String firstLine = reader.readLine();
+            // 如果第一行是空的，或者不是以 HASH, 开头，说明是旧版存档或者被乱改了
+            if (firstLine == null || !firstLine.startsWith("HASH,")) {
+                javax.swing.JOptionPane.showMessageDialog(null, "存档格式错误或已损坏！", "非法存档", javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            // 把保存的指纹提取出来
+            String savedHash = firstLine.substring(5);
+
+            // 第二步：读取剩下的棋局数据，并重新拼起来
+            StringBuilder sb = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
-                lines.add(line);
+                sb.append(line).append("\n"); // 读一行拼一行
+            }
+
+            // 第三步：重新算指纹，并比对
+            // 用刚刚读出来的数据，再算一次指纹
+            String currentHash = calculateHash(sb.toString());
+            // 如果算出来的和文件里存的不一样，说明文件被改了！
+            if (!savedHash.equals(currentHash)) {
+                javax.swing.JOptionPane.showMessageDialog(null, "警告：该存档已被恶意修改，无法读取！", "非法存档", javax.swing.JOptionPane.ERROR_MESSAGE);
+                return; // 直接强制中断，不加载后面的内容
+            }
+
+            // 第四步：指纹验证通过，正式恢复棋盘
+            // 1. 先清空当前棋盘和阵亡名单
+            for (int r = 0; r < ROWS; r++) {
+                for (int c = 0; c < COLS; c++) {
+                    pieces[r][c] = null;
+                }
+            }
+            if (redCaptured != null) redCaptured.clear();
+            if (blackCaptured != null) blackCaptured.clear();
+            // 2. 把拼好的长文字，按行（\n）切分开
+            String[] lines = sb.toString().split("\n");
+            // 遍历每一行，解析数据
+            for (String l : lines) {
+                if (l.startsWith("TURN,")) {
+                    // 如果是回合信息，就恢复该谁走
+                    redToMove = Boolean.parseBoolean(l.split(",")[1]);
+                } else {
+                    // 如果是棋子信息，就按逗号切开
+                    String[] parts = l.split(",");
+                    if (parts.length == 4) {
+                        int r = Integer.parseInt(parts[0]);
+                        int c = Integer.parseInt(parts[1]);
+                        boolean isRed = Boolean.parseBoolean(parts[2]);
+                        String name = parts[3];
+
+                        // 根据名字生成新的棋子对象，放回棋盘
+                        Piece newPiece = createPieceByName(name, isRed);
+                        if (newPiece != null) {
+                            pieces[r][c] = newPiece;
+                        }
+                    }
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
-            return false;
         }
-
-        Piece[][] loaded = new Piece[ROWS][COLS];
-        boolean turn = redToMove;
-
-        for (String line : lines) {
-            String[] parts = line.split(",");
-            if (parts.length == 2 && parts[0].equals("TURN")) {
-                turn = Boolean.parseBoolean(parts[1]);
-            } else if (parts.length == 4) {
-                int row = Integer.parseInt(parts[0]);
-                int col = Integer.parseInt(parts[1]);
-                boolean isRed = Boolean.parseBoolean(parts[2]);
-                if (!isInside(row, col)) {
-                    continue;
-                }
-                loaded[row][col] = createPieceByName(parts[3], isRed);
-            }
-        }
-
-        for (int row = 0; row < ROWS; row++) {
-            for (int col = 0; col < COLS; col++) {
-                pieces[row][col] = loaded[row][col];
-            }
-        }
-        redToMove = turn;
-        gameover = false;
-        redwin = false;
-        System.out.println("读档成功！");
-        return true;
     }
 
     // 3. 辅助方法：根据名字翻译成棋子对象（简繁都认）
@@ -587,5 +614,24 @@ public class Board {
         if (name.equals("炮") || name.equals("砲")) return new PaoPiece(isRed);
         if (name.equals("兵") || name.equals("卒")) return new BingPiece(isRed);
         return null;
+    }
+
+    // 辅助方法：计算字符串的 MD5 指纹（用于防篡改）
+    private String calculateHash(String data) {
+        try {
+            // 1. 获取 MD5 算法实例（一种将任意文字变成固定长度乱码的算法）
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
+            // 2. 把文字转换成字节数组并计算指纹
+            byte[] array = md.digest(data.getBytes());
+            // 3. 把字节数组转换成人类能看懂的 16 进制字符串（比如 "a1b2c3d4..."）
+            StringBuilder sb = new StringBuilder();
+            for (byte item : array) {
+                // & 0xFF 是为了防止负数补码问题，确保转出来的是标准的16进制
+                sb.append(Integer.toHexString((item & 0xFF) | 0x100).substring(1, 3));
+            }
+            return sb.toString(); // 返回算出来的指纹
+        } catch (Exception e) {
+            return ""; // 如果发生异常，返回空
+        }
     }
 }
