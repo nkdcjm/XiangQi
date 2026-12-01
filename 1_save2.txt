@@ -1,5 +1,6 @@
-HASH,c1cce3da94fdb306af0c9790b9f9745d
+HASH,8dff1beae0de30a680c87a6db0346b0a
 TURN,true
+ROUND,2
 0,0,false,車
 0,1,false,馬
 0,2,false,象
@@ -10,16 +11,16 @@ TURN,true
 0,7,false,馬
 0,8,false,車
 2,1,false,砲
-2,7,false,砲
 3,0,false,卒
 3,2,false,卒
 3,4,false,卒
 3,6,false,卒
 3,8,false,卒
+5,4,true,兵
 6,0,true,兵
 6,2,true,兵
-6,4,true,兵
 6,6,true,兵
+6,7,false,砲
 6,8,true,兵
 7,1,true,炮
 7,7,true,炮

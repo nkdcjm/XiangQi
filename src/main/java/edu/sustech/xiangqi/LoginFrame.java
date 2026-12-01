@@ -203,7 +203,7 @@ public class LoginFrame extends JFrame {
 
                 // 鼠标悬停文字亮金色，平时是金色
                 if (getModel().isRollover()) {
-                    g2d.setColor(new Color(255,215,0));
+                    g2d.setColor(new Color(255, 215, 0));
                 } else {
                     g2d.setColor(new Color(200, 180, 120));
                 }
@@ -229,7 +229,7 @@ public class LoginFrame extends JFrame {
         guestBtn.addActionListener(e -> {
             this.dispose();
             Board board = new Board();
-            ChessFrame frame = new ChessFrame(board,true,"游客");//验证是否为游客
+            ChessFrame frame = new ChessFrame(board, true, "游客");//验证是否为游客
             ChessController controller = new ChessController(board, frame.getBoardPanel());
             frame.getBoardPanel().addMouseListener(controller);
             frame.setVisible(true);
@@ -306,7 +306,7 @@ public class LoginFrame extends JFrame {
                 this.dispose(); // 关闭登录窗口
                 // 启动象棋界面
                 Board board = new Board();
-                ChessFrame frame = new ChessFrame(board,false,username);
+                ChessFrame frame = new ChessFrame(board, false, username);
                 ChessController controller = new ChessController(board, frame.getBoardPanel());
                 frame.getBoardPanel().addMouseListener(controller);
                 frame.setVisible(true);

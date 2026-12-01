@@ -9,7 +9,7 @@ import java.awt.*;
 // 绘制棋盘、棋子和选中效果
 public final class BoardPanel extends JPanel {
     private static final long serialVersionUID = 1L;
-//    private static final int CELL_SIZE = 52;
+    //    private static final int CELL_SIZE = 52;
 //    private static final int MARGIN = 36;
 //    private static final int PIECE_RADIUS = 21;
 //    private static final int HIT_RADIUS = 23;
@@ -47,6 +47,7 @@ public final class BoardPanel extends JPanel {
     private int jiangjunh = 460;
 
     public JLabel label;//点中棋子的面板展现
+
     public BoardPanel(Board board) {
         this.board = board;
         jiangjunred = new ImageIcon("jiangjun_red_kai.png").getImage();
@@ -181,7 +182,7 @@ public final class BoardPanel extends JPanel {
             Image blackImg = new ImageIcon("avatar_black.png").getImage();
             if (blackImg != null && blackImg.getWidth(null) > 0) {
                 int bx = startX - avatarSize - 20;
-                int by = startY-avatarSize-15;
+                int by = startY - avatarSize - 15;
                 g.drawImage(blackImg, bx, by, avatarSize, avatarSize, this);
 
                 // 画银色圆框
@@ -193,14 +194,15 @@ public final class BoardPanel extends JPanel {
                 g.setFont(new Font("楷体", Font.BOLD, 16));
                 g.drawString("黑方", bx + 15, by + avatarSize + 20);
             }
-        } catch (Exception e) {}
+        } catch (Exception e) {
+        }
 
         // 3. 画红方头像 (左下方，棋盘外侧)
         try {
             Image redImg = new ImageIcon("avatar_red.png").getImage();
             if (redImg != null && redImg.getWidth(null) > 0) {
                 int rx = startX - avatarSize - 20;
-                int ry = startY + boardHeight +15;
+                int ry = startY + boardHeight + 15;
                 g.drawImage(redImg, rx, ry, avatarSize, avatarSize, this);
 
                 // 画金色圆框
@@ -213,7 +215,8 @@ public final class BoardPanel extends JPanel {
                 g.setColor(new Color(220, 50, 50));
                 g.drawString("红方", rx + 15, ry - 10);
             }
-        } catch (Exception e) {}
+        } catch (Exception e) {
+        }
 
         // 4. 将军（弹一下就走） / 甘拜下风（一直挂着）
         if (jiangjunon) {
@@ -436,7 +439,7 @@ public final class BoardPanel extends JPanel {
         g.drawString(text, x - metrics.stringWidth(text) / 2, baseline);
     }
 
-//    private int screenX(int col) {
+    //    private int screenX(int col) {
 //        return MARGIN + col * CELL_SIZE;
 //    }
 //
@@ -460,20 +463,20 @@ public final class BoardPanel extends JPanel {
         if (CELL_SIZE <= 0) CELL_SIZE = 1;
 
         // 让棋子的半径也跟着动态缩放（原来21大概是52的0.4倍）
-        PIECE_RADIUS = (int)(CELL_SIZE * 0.4);
-        HIT_RADIUS = (int)(CELL_SIZE * 0.45);
+        PIECE_RADIUS = (int) (CELL_SIZE * 0.4);
+        HIT_RADIUS = (int) (CELL_SIZE * 0.45);
     }
 
-        private int screenX(int col) {
-            updateLayout(); // 每次获取 X 坐标前，先更新尺寸
-            // 计算 X 方向的居中起始位置
-            int startX = (getWidth() - (Board.COLS - 1) * CELL_SIZE) / 2;
-            return startX + col * CELL_SIZE;
-        }
+    private int screenX(int col) {
+        updateLayout(); // 每次获取 X 坐标前，先更新尺寸
+        // 计算 X 方向的居中起始位置
+        int startX = (getWidth() - (Board.COLS - 1) * CELL_SIZE) / 2;
+        return startX + col * CELL_SIZE;
+    }
 
-        private int screenY(int row) {
-            // 计算 Y 方向的居中起始位置
-            int startY = (getHeight() - (Board.ROWS - 1) * CELL_SIZE) / 2;
-            return startY + row * CELL_SIZE;
-        }
+    private int screenY(int row) {
+        // 计算 Y 方向的居中起始位置
+        int startY = (getHeight() - (Board.ROWS - 1) * CELL_SIZE) / 2;
+        return startY + row * CELL_SIZE;
+    }
 }

@@ -37,7 +37,7 @@ public class ChessController extends MouseAdapter {
     }
 
     private void handleClick(int row, int col) {
-        if(board.gameover){
+        if (board.gameover) {
             return;
         }
         if (row == selectedRow && col == selectedCol) {

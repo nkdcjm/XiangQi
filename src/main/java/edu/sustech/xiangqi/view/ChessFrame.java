@@ -25,13 +25,13 @@ public class ChessFrame extends JFrame {
     private Rectangle normalBounds = null;
     private boolean isFullScreen = false;
 
-    public ChessFrame(Board board){
-        this(board,false,"DefaultUser");
+    public ChessFrame(Board board) {
+        this(board, false, "DefaultUser");
     }
 
-    public ChessFrame(Board board,boolean isGuest,String username) {
-        this.board=board;
-        this.username=username;
+    public ChessFrame(Board board, boolean isGuest, String username) {
+        this.board = board;
+        this.username = username;
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -176,7 +176,7 @@ public class ChessFrame extends JFrame {
 
         // 字体样式，用于右侧按钮
         Font sideBtnFont = new Font("楷体", Font.BOLD, 18);
-        if(!isGuest){
+        if (!isGuest) {
             //存档
             JButton saveBtn = new JButton("存档");
             saveBtn.setBounds(10, 50, 80, 45);
@@ -190,7 +190,7 @@ public class ChessFrame extends JFrame {
                 // 弹出一个输入框，让玩家选择存在哪个位置
                 String input = JOptionPane.showInputDialog(this, "请输入存档位 (1到6):", "选择存档位", JOptionPane.QUESTION_MESSAGE);
                 if (input != null && (input.matches("[1-6]"))) {
-                    board.saveGame(username+"_save" + input + ".txt"); // 存为 save1.txt 或 save2.txt
+                    board.saveGame(username + "_save" + input + ".txt"); // 存为 save1.txt 或 save2.txt
                     JOptionPane.showMessageDialog(this, "成功存入存档位 " + input + "！", "提示", JOptionPane.INFORMATION_MESSAGE);
                 }
             });
@@ -206,7 +206,7 @@ public class ChessFrame extends JFrame {
             loadBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             loadBtn.addActionListener(e -> {
                 // 不再直接读档，而是打开我们刚写好的带缩略图的弹窗！
-                LoadGameDialog dialog = new LoadGameDialog(this, board, boardPanel,username);
+                LoadGameDialog dialog = new LoadGameDialog(this, board, boardPanel, username);
                 dialog.setVisible(true); // 显示弹窗
             });
             rightPanel.add(loadBtn);
@@ -222,7 +222,7 @@ public class ChessFrame extends JFrame {
         newBtn.setBorderPainted(false);
         newBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         newBtn.addActionListener(e -> {
-            if(Board.gameover){
+            if (Board.gameover) {
                 return;
             }
             if (board.undo()) {
@@ -258,13 +258,12 @@ public class ChessFrame extends JFrame {
         giveupbtn.setBorderPainted(false);
         giveupbtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         giveupbtn.addActionListener(e -> {
-            if(Board.gameover){
+            if (Board.gameover) {
                 return;
             }
-            if(board.isRedToMove()){
+            if (board.isRedToMove()) {
                 System.out.println("红方认输，比赛结束");
-            }
-            else System.out.println("黑方认输，比赛结束");
+            } else System.out.println("黑方认输，比赛结束");
 
             Board.redwin = !board.isRedToMove();
             Board.gameover = true;

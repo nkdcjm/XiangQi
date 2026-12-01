@@ -1,6 +1,7 @@
 package edu.sustech.xiangqi.view;
 
 import edu.sustech.xiangqi.model.Board;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -11,11 +12,11 @@ public class LoadGameDialog extends JDialog {
     private BoardPanel boardPanel;
     private String username;
 
-    public LoadGameDialog(JFrame parent, Board board, BoardPanel boardPanel,String username) {
+    public LoadGameDialog(JFrame parent, Board board, BoardPanel boardPanel, String username) {
         super(parent, "选择存档", true);
         this.board = board;
         this.boardPanel = boardPanel;
-        this.username=username;
+        this.username = username;
 
         setUndecorated(true);
         setSize(900, 800);
