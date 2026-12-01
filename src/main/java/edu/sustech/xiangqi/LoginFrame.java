@@ -229,7 +229,7 @@ public class LoginFrame extends JFrame {
         guestBtn.addActionListener(e -> {
             this.dispose();
             Board board = new Board();
-            ChessFrame frame = new ChessFrame(board,true);//验证是否为游客
+            ChessFrame frame = new ChessFrame(board,true,"游客");//验证是否为游客
             ChessController controller = new ChessController(board, frame.getBoardPanel());
             frame.getBoardPanel().addMouseListener(controller);
             frame.setVisible(true);
@@ -306,7 +306,7 @@ public class LoginFrame extends JFrame {
                 this.dispose(); // 关闭登录窗口
                 // 启动象棋界面
                 Board board = new Board();
-                ChessFrame frame = new ChessFrame(board,false);
+                ChessFrame frame = new ChessFrame(board,false,username);
                 ChessController controller = new ChessController(board, frame.getBoardPanel());
                 frame.getBoardPanel().addMouseListener(controller);
                 frame.setVisible(true);

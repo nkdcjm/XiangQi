@@ -9,8 +9,9 @@ import java.awt.event.*;
 
 public class ChessFrame extends JFrame {
     // 核心组件：棋盘面板
-    private Board board;
+    private final Board board;
     private final BoardPanel boardPanel;
+    private final String username;
     //用来在后面更新界面
     private JLabel turnLabel;       // 回合文字
     private JLabel roundLabel;      // 第几回合
@@ -25,11 +26,12 @@ public class ChessFrame extends JFrame {
     private boolean isFullScreen = false;
 
     public ChessFrame(Board board){
-        this(board,false);
+        this(board,false,"DefaultUser");
     }
 
-    public ChessFrame(Board board,boolean isGuest) {
+    public ChessFrame(Board board,boolean isGuest,String username) {
         this.board=board;
+        this.username=username;
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -186,9 +188,9 @@ public class ChessFrame extends JFrame {
             saveBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             saveBtn.addActionListener(e -> {
                 // 弹出一个输入框，让玩家选择存在哪个位置
-                String input = JOptionPane.showInputDialog(this, "请输入存档位 (1, 2, 或 3):", "选择存档位", JOptionPane.QUESTION_MESSAGE);
+                String input = JOptionPane.showInputDialog(this, "请输入存档位 (1到6):", "选择存档位", JOptionPane.QUESTION_MESSAGE);
                 if (input != null && (input.matches("[1-6]"))) {
-                    board.saveGame("save" + input + ".txt"); // 存为 save1.txt 或 save2.txt
+                    board.saveGame(username+"_save" + input + ".txt"); // 存为 save1.txt 或 save2.txt
                     JOptionPane.showMessageDialog(this, "成功存入存档位 " + input + "！", "提示", JOptionPane.INFORMATION_MESSAGE);
                 }
             });
@@ -204,7 +206,7 @@ public class ChessFrame extends JFrame {
             loadBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             loadBtn.addActionListener(e -> {
                 // 不再直接读档，而是打开我们刚写好的带缩略图的弹窗！
-                LoadGameDialog dialog = new LoadGameDialog(this, board, boardPanel);
+                LoadGameDialog dialog = new LoadGameDialog(this, board, boardPanel,username);
                 dialog.setVisible(true); // 显示弹窗
             });
             rightPanel.add(loadBtn);

@@ -9,11 +9,13 @@ import java.io.*;
 public class LoadGameDialog extends JDialog {
     private Board board;
     private BoardPanel boardPanel;
+    private String username;
 
-    public LoadGameDialog(JFrame parent, Board board, BoardPanel boardPanel) {
+    public LoadGameDialog(JFrame parent, Board board, BoardPanel boardPanel,String username) {
         super(parent, "选择存档", true);
         this.board = board;
         this.boardPanel = boardPanel;
+        this.username=username;
 
         setUndecorated(true);
         setSize(900, 800);
@@ -60,7 +62,7 @@ public class LoadGameDialog extends JDialog {
     }
 
     private JPanel createSaveSlot(int slotIndex) {
-        String filename = "save" + slotIndex + ".txt";
+        String filename = username + "_save" + slotIndex + ".txt";
         File file = new File(filename);
 
         // 外层槽位框
