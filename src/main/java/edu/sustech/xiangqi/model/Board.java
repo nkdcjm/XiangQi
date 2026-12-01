@@ -508,10 +508,7 @@ public class Board {
         if (!file.exists()) return; // 文件不存在直接退出
 
         try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file))) {
-
-            // ==========================================
             // 第一步：校验防盗门（读取第一行的指纹）
-            // ==========================================
             String firstLine = reader.readLine();
             // 如果第一行是空的，或者不是以 HASH, 开头，说明是旧版存档或者被乱改了
             if (firstLine == null || !firstLine.startsWith("HASH,")) {
@@ -521,18 +518,14 @@ public class Board {
             // 把保存的指纹提取出来
             String savedHash = firstLine.substring(5);
 
-            // ==========================================
             // 第二步：读取剩下的棋局数据，并重新拼起来
-            // ==========================================
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
                 sb.append(line).append("\n"); // 读一行拼一行
             }
 
-            // ==========================================
             // 第三步：重新算指纹，并比对
-            // ==========================================
             // 用刚刚读出来的数据，再算一次指纹
             String currentHash = calculateHash(sb.toString());
             // 如果算出来的和文件里存的不一样，说明文件被改了！
@@ -541,9 +534,7 @@ public class Board {
                 return; // 直接强制中断，不加载后面的内容
             }
 
-            // ==========================================
             // 第四步：指纹验证通过，正式恢复棋盘
-            // ==========================================
             // 1. 先清空当前棋盘和阵亡名单
             for (int r = 0; r < ROWS; r++) {
                 for (int c = 0; c < COLS; c++) {
@@ -552,7 +543,6 @@ public class Board {
             }
             if (redCaptured != null) redCaptured.clear();
             if (blackCaptured != null) blackCaptured.clear();
-
             // 2. 把拼好的长文字，按行（\n）切分开
             String[] lines = sb.toString().split("\n");
             // 遍历每一行，解析数据
@@ -601,7 +591,6 @@ public class Board {
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
             // 2. 把文字转换成字节数组并计算指纹
             byte[] array = md.digest(data.getBytes());
-
             // 3. 把字节数组转换成人类能看懂的 16 进制字符串（比如 "a1b2c3d4..."）
             StringBuilder sb = new StringBuilder();
             for (byte item : array) {
