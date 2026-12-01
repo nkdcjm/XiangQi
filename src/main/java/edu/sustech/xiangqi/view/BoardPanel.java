@@ -32,6 +32,9 @@ public final class BoardPanel extends JPanel {
     private final Image heqicruel;        // 拒绝和棋：赶尽杀绝
     private final Image winred;           // 红方胜利：谈笑破敌
     private final Image winblack;         // 黑方胜利：落子封侯
+
+    // 棋子贴图：键是 "red_shuai" 这种，值是对应的图
+    private final java.util.Map<String, Image> pieceimgs = new java.util.HashMap<>();
     private Image jiangjunimg;
     private boolean ispersist = false;    // true = 常驻型（甘拜下风 / 世界和平）
     private long jiangjunstart;
@@ -51,6 +54,15 @@ public final class BoardPanel extends JPanel {
         heqicruel = new ImageIcon("heqi_cruel.png").getImage();
         winred = new ImageIcon("win_red.png").getImage();
         winblack = new ImageIcon("win_black.png").getImage();
+
+        // 14 张棋子贴图，一次加载好
+        String[] knames = {
+                "red_shuai", "red_ju", "red_ma", "red_pao", "red_xiang", "red_shi", "red_bing",
+                "black_jiang", "black_ju", "black_ma", "black_pao", "black_xiang", "black_shi", "black_zu"
+        };
+        for (String n : knames) {
+            pieceimgs.put(n, new ImageIcon("pieces/" + n + ".png").getImage());
+        }
         setBackground(new Color(239, 218, 179));
 //        setPreferredSize(new Dimension(   //固定面板大小
 //                MARGIN * 2 + CELL_SIZE * (Board.COLS - 1),
@@ -339,25 +351,46 @@ public final class BoardPanel extends JPanel {
                     g.drawOval(x - radius, y - radius, radius * 2, radius * 2);
                 }
 
-                // 1. 画棋子阴影
-                // 向右下角偏移 3 像素，半透明黑色，瞬间拥有立体感
-                g.setColor(new Color(0, 0, 0, 100));
-                g.fillOval(x - PIECE_RADIUS + 3, y - PIECE_RADIUS + 3, PIECE_RADIUS * 2, PIECE_RADIUS * 2);
-
-                // 2. 画棋子白底（改为米黄色木头）
-                g.setColor(new Color(250, 240, 220)); // 柔和的白
-                g.fillOval(x - PIECE_RADIUS, y - PIECE_RADIUS, PIECE_RADIUS * 2, PIECE_RADIUS * 2);
-
-                // 3. 画棋子边框（改粗变深）
-                g.setColor(new Color(120, 79, 45)); // 深木色
-                g.setStroke(new BasicStroke(2));
-                g.drawOval(x - PIECE_RADIUS, y - PIECE_RADIUS, PIECE_RADIUS * 2, PIECE_RADIUS * 2);
-
-                // 4. 画字（加大加粗，换楷体）
-                g.setColor(piece.isRed() ? new Color(180, 30, 30) : new Color(30, 30, 30)); // 红方暗红，黑方纯黑
-                g.setFont(new Font("楷体", Font.BOLD, 28)); // 换成了楷体，更有古风
-                drawCenteredText(g, piece.getName(), x, y);
+                // 棋子贴图（加载失败就退回老画法）
+                Image pimg = pieceimgs.get(pieceKey(piece));
+                if (pimg != null && pimg.getWidth(null) > 0) {
+                    int d = PIECE_RADIUS * 2 + 8;
+                    g.drawImage(pimg, x - d / 2, y - d / 2, d, d, this);
+                } else {
+                    g.setColor(new Color(0, 0, 0, 100));
+                    g.fillOval(x - PIECE_RADIUS + 3, y - PIECE_RADIUS + 3, PIECE_RADIUS * 2, PIECE_RADIUS * 2);
+                    g.setColor(new Color(250, 240, 220));
+                    g.fillOval(x - PIECE_RADIUS, y - PIECE_RADIUS, PIECE_RADIUS * 2, PIECE_RADIUS * 2);
+                    g.setColor(new Color(120, 79, 45));
+                    g.setStroke(new BasicStroke(2));
+                    g.drawOval(x - PIECE_RADIUS, y - PIECE_RADIUS, PIECE_RADIUS * 2, PIECE_RADIUS * 2);
+                    g.setColor(piece.isRed() ? new Color(180, 30, 30) : new Color(30, 30, 30));
+                    g.setFont(new Font("楷体", Font.BOLD, 28));
+                    drawCenteredText(g, piece.getName(), x, y);
+                }
             }
+        }
+    }
+
+    // 棋子类型 -> 贴图键
+    private String pieceKey(Piece p) {
+        String name = p.getName();
+        if (p.isRed()) {
+            if (name.equals("帥") || name.equals("帅")) return "red_shuai";
+            if (name.equals("车") || name.equals("俥")) return "red_ju";
+            if (name.equals("马") || name.equals("馬")) return "red_ma";
+            if (name.equals("炮") || name.equals("砲")) return "red_pao";
+            if (name.equals("相")) return "red_xiang";
+            if (name.equals("仕")) return "red_shi";
+            return "red_bing";
+        } else {
+            if (name.equals("將") || name.equals("将")) return "black_jiang";
+            if (name.equals("车") || name.equals("車")) return "black_ju";
+            if (name.equals("马") || name.equals("馬")) return "black_ma";
+            if (name.equals("炮") || name.equals("砲")) return "black_pao";
+            if (name.equals("象")) return "black_xiang";
+            if (name.equals("士")) return "black_shi";
+            return "black_zu";
         }
     }
 
