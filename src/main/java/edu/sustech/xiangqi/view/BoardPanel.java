@@ -23,6 +23,9 @@ public final class BoardPanel extends JPanel {
     private int highlightedRow = -1;
     private int highlightedCol = -1;
 
+    // 哪些格子能走（true = 能走）
+    private int[][] canmovelist = new int[Board.ROWS][Board.COLS];   // 0=不画 1=白点 2=红点
+
     // ---- 将军 / 甘拜下风 动画 ----
     private final Image jiangjunred;      // 黑方被将时用（红字）
     private final Image jiangjunblack;    // 红方被将时用（黑字）
@@ -93,6 +96,16 @@ public final class BoardPanel extends JPanel {
         repaint();
     }
 
+    // 控制器调这个：把能走的格子传进来
+    public void showmoves(int[][] canmove) {
+        if (canmove == null) {
+            canmovelist = new int[Board.ROWS][Board.COLS];
+        } else {
+            canmovelist = canmove;
+        }
+        repaint();
+    }
+
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
@@ -114,6 +127,25 @@ public final class BoardPanel extends JPanel {
 
         // 3. 画棋子（你原本的代码）
         drawPieces(g);
+
+        // 落点提示：白点=能走，红点=形状能走但过不了
+        for (int r = 0; r < Board.ROWS; r++) {
+            for (int c = 0; c < Board.COLS; c++) {
+                int mark = canmovelist[r][c];
+                if (mark == 0) {
+                    continue;
+                }
+                if (mark == 1) {
+                    g.setColor(Color.WHITE);
+                } else {
+                    g.setColor(Color.RED);
+                }
+                int px = screenX(c);
+                int py = screenY(r);
+                g.fillOval(px - 6, py - 6, 12, 12);
+            }
+        }
+
 
         // 计算棋盘边界位置
         int startX = (getWidth() - (Board.COLS - 1) * CELL_SIZE) / 2;

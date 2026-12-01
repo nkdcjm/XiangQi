@@ -279,6 +279,42 @@ public class Board {
         return this.blackkilled = false;
     }
 
+    // 这颗子能走到的所有点：
+    //   0 = 不画（形状就不对）
+    //   1 = 白点（真能走）
+    //   2 = 红点（形状能走，但实际过不了，比如吃自己人、送将）
+    public int[][] legalMoves(int fromRow, int fromCol) {
+        int[][] can = new int[ROWS][COLS];
+        Piece piece = getPieceAt(fromRow, fromCol);
+
+        if (piece == null) {
+            return can;
+        }
+
+        for (int r = 0; r < ROWS; r++) {
+            for (int c = 0; c < COLS; c++) {
+                // 自己站的地方不画
+                if (r == fromRow && c == fromCol) {
+                    continue;
+                }
+
+                // 第一关：走法形状对不对，不对就完全不画
+                if (!piece.canMove(this, fromRow, fromCol, r, c)) {
+                    continue;
+                }
+
+                // 第二关：试走。能走白点，不能走红点
+                if (tryMove(fromRow, fromCol, r, c)) {
+                    undo();
+                    can[r][c] = 1;
+                } else {
+                    can[r][c] = 2;
+                }
+            }
+        }
+        return can;
+    }
+
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {
         redthreated = false;
         blackthreated = false;
@@ -373,13 +409,11 @@ public class Board {
             pieces[toRow][toCol] = piece;
             if(!redToMove){
                 redwin = true;
-                System.out.println("红方胜利了");
                 gameover = true;
                 return true;
             }
             else {
                 redwin = false;
-                System.out.println("黑方胜利了");
 
                 gameover = true;return true;
             }
@@ -389,7 +423,6 @@ public class Board {
         if(blackkilled()){
             pieces[fromRow][fromCol] = null;
             pieces[toRow][toCol] = piece;
-            System.out.println("红方胜利了");
             gameover = true;
             redwin = true;
         }
@@ -397,17 +430,14 @@ public class Board {
         if(redkilled()){
             pieces[fromRow][fromCol] = null;
             pieces[toRow][toCol] = piece;
-            System.out.println("黑方胜利了");
             redwin = false;
             gameover = true;
 
         }
         if(threat()){
             if(redthreated){
-                System.out.println("红方被将军");
             }
             if(blackthreated){
-                System.out.println("黑方被将军");
             }
 
         }
@@ -438,6 +468,8 @@ public class Board {
         }
         gameover = false;
         redwin = false;
+        redkilled = false;
+        blackkilled = false;
         haslast = false;
         return true;
     }

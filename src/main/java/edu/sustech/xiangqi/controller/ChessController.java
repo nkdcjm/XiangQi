@@ -89,12 +89,14 @@ public class ChessController extends MouseAdapter {
         selectedRow = row;
         selectedCol = col;
         boardPanel.showSelection(row, col);
+        boardPanel.showmoves(board.legalMoves(row, col));
     }
 
     private void clearSelection() {
         selectedRow = -1;
         selectedCol = -1;
         boardPanel.showSelection(-1, -1);
+        boardPanel.showmoves(null);
     }
 
 }
