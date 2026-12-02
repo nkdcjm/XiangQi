@@ -1,0 +1,48 @@
+package edu.sustech.xiangqi.view;
+
+import edu.sustech.xiangqi.model.Board;
+import edu.sustech.xiangqi.controller.ChessController;
+import javax.swing.*;
+import java.awt.*;
+
+public class ModeSelectFrame extends JFrame {
+    public ModeSelectFrame(Board board, String username) {
+        setUndecorated(true);
+        setSize(400, 300);
+        setLocationRelativeTo(null);
+        setLayout(null);
+        getContentPane().setBackground(new Color(30, 30, 30));
+
+        JLabel title = new JLabel("选择对战模式", SwingConstants.CENTER);
+        title.setForeground(new Color(255, 215, 0));
+        title.setFont(new Font("楷体", Font.BOLD, 24));
+        title.setBounds(0, 30, 400, 40);
+        add(title);
+
+        JButton aiBtn = new JButton("人机对战 (AI)");
+        aiBtn.setBounds(100, 100, 200, 50);
+        aiBtn.setBackground(new Color(40, 40, 40));
+        aiBtn.setForeground(Color.WHITE);
+        aiBtn.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        aiBtn.setFocusPainted(false);
+        aiBtn.addActionListener(e -> startGame(board, username, true));
+        add(aiBtn);
+
+        JButton pvpBtn = new JButton("双人对战 (本机)");
+        pvpBtn.setBounds(100, 180, 200, 50);
+        pvpBtn.setBackground(new Color(40, 40, 40));
+        pvpBtn.setForeground(Color.WHITE);
+        pvpBtn.setFont(new Font("微软雅黑", Font.BOLD, 16));
+        pvpBtn.setFocusPainted(false);
+        pvpBtn.addActionListener(e -> startGame(board, username, false));
+        add(pvpBtn);
+    }
+
+    private void startGame(Board board, String username, boolean isAIMode) {
+        this.dispose();
+        ChessFrame frame = new ChessFrame(board, false, username, isAIMode);
+        ChessController controller = new ChessController(board, frame.getBoardPanel(), isAIMode);
+        frame.getBoardPanel().addMouseListener(controller);
+        frame.setVisible(true);
+    }
+}

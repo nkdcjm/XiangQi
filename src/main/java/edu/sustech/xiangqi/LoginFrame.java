@@ -3,6 +3,7 @@ package edu.sustech.xiangqi;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.view.ChessFrame;
 import edu.sustech.xiangqi.controller.ChessController;
+import edu.sustech.xiangqi.view.ModeSelectFrame;
 
 import javax.swing.*;
 import java.awt.*;
@@ -229,8 +230,8 @@ public class LoginFrame extends JFrame {
         guestBtn.addActionListener(e -> {
             this.dispose();
             Board board = new Board();
-            ChessFrame frame = new ChessFrame(board, true, "游客");//验证是否为游客
-            ChessController controller = new ChessController(board, frame.getBoardPanel());
+            ChessFrame frame = new ChessFrame(board, true, "游客",true);//验证是否为游客
+            ChessController controller = new ChessController(board, frame.getBoardPanel(),true);
             frame.getBoardPanel().addMouseListener(controller);
             frame.setVisible(true);
         });
@@ -306,10 +307,8 @@ public class LoginFrame extends JFrame {
                 this.dispose(); // 关闭登录窗口
                 // 启动象棋界面
                 Board board = new Board();
-                ChessFrame frame = new ChessFrame(board, false, username);
-                ChessController controller = new ChessController(board, frame.getBoardPanel());
-                frame.getBoardPanel().addMouseListener(controller);
-                frame.setVisible(true);
+                ModeSelectFrame selectFrame = new ModeSelectFrame(board, username); // 打开选择窗口
+                selectFrame.setVisible(true);
             } else {
                 // 验证失败，弹窗报错
                 JOptionPane.showMessageDialog(this, "用户名或密码错误！\n如果没有账号请先注册。", "登录失败", JOptionPane.ERROR_MESSAGE);

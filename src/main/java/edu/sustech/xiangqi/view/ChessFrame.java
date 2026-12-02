@@ -12,6 +12,7 @@ public class ChessFrame extends JFrame {
     private final Board board;
     private final BoardPanel boardPanel;
     private final String username;
+    private boolean isAIMode;
     //用来在后面更新界面
     private JLabel turnLabel;       // 回合文字
     private JLabel roundLabel;      // 第几回合
@@ -26,12 +27,13 @@ public class ChessFrame extends JFrame {
     private boolean isFullScreen = false;
 
     public ChessFrame(Board board) {
-        this(board, false, "DefaultUser");
+        this(board, false, "DefaultUser",false);
     }
 
-    public ChessFrame(Board board, boolean isGuest, String username) {
+    public ChessFrame(Board board, boolean isGuest, String username,boolean isAIMode) {
         this.board = board;
         this.username = username;
+        this.isAIMode=isAIMode;
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 

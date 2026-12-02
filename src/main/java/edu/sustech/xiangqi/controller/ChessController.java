@@ -14,14 +14,16 @@ import java.awt.event.MouseEvent;
 public class ChessController extends MouseAdapter {
     private final Board board;
     private final BoardPanel boardPanel;
+    private boolean isAIMode;
 
     // 默认 -1 没有选中任何棋子
     private int selectedRow = -1;
     private int selectedCol = -1;
 
-    public ChessController(Board board, BoardPanel boardPanel) {
+    public ChessController(Board board, BoardPanel boardPanel,boolean isAIMode) {
         this.board = board;
         this.boardPanel = boardPanel;
+        this.isAIMode=isAIMode;
     }
 
     @Override
@@ -83,6 +85,13 @@ public class ChessController extends MouseAdapter {
         if (frame != null) {
             frame.updateGameInfo();
         }
+
+        // 红方走完，触发 AI 走棋
+        if (isAIMode && !board.isRedToMove() && !board.gameover) {
+            javax.swing.Timer timer = new javax.swing.Timer(600, ev -> makeAIMove());
+            timer.setRepeats(false);
+            timer.start();
+        }
     }
 
     private void select(int row, int col) {
@@ -99,4 +108,51 @@ public class ChessController extends MouseAdapter {
         boardPanel.showmoves(null);
     }
 
+    // AI 走棋逻辑
+    private void makeAIMove() {
+        java.util.List<Point> blackPieces = new java.util.ArrayList<>();
+        for (int r = 0; r < 10; r++) {
+            for (int c = 0; c < 9; c++) {
+                Piece p = board.getPieceAt(r, c);
+                if (p != null && !p.isRed()) {
+                    blackPieces.add(new Point(c, r)); // 注意这里 Point 是 (x=col, y=row)
+                }
+            }
+        }
+
+        // 1. 优先吃红棋
+        for (Point from : blackPieces) {
+            for (int toRow = 0; toRow < 10; toRow++) {
+                for (int toCol = 0; toCol < 9; toCol++) {
+                    Piece target = board.getPieceAt(toRow, toCol);
+                    if (target != null && target.isRed()) {
+                        if (board.tryMove(from.y, from.x, toRow, toCol)) {
+                            finishAIMove();
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. 如果吃不到子，就随便走一步空位
+        for (Point from : blackPieces) {
+            for (int toRow = 0; toRow < 10; toRow++) {
+                for (int toCol = 0; toCol < 9; toCol++) {
+                    if (board.tryMove(from.y, from.x, toRow, toCol)) {
+                        finishAIMove();
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private void finishAIMove() {
+        boardPanel.repaint();
+        ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);
+        if (frame != null) {
+            frame.updateGameInfo();
+        }
+    }
 }
