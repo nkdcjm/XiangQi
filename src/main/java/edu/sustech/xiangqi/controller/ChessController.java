@@ -4,8 +4,9 @@ import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.model.Piece;
 import edu.sustech.xiangqi.view.BoardPanel;
 import edu.sustech.xiangqi.view.ChessFrame;
+import edu.sustech.xiangqi.controller.ChessAI;
 
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -108,51 +109,26 @@ public class ChessController extends MouseAdapter {
         boardPanel.showmoves(null);
     }
 
-    // AI 走棋逻辑
+    // 高级 AI 走棋逻辑 (接入 ChessAI 类)
     private void makeAIMove() {
-        java.util.List<Point> blackPieces = new java.util.ArrayList<>();
-        for (int r = 0; r < 10; r++) {
-            for (int c = 0; c < 9; c++) {
-                Piece p = board.getPieceAt(r, c);
-                if (p != null && !p.isRed()) {
-                    blackPieces.add(new Point(c, r)); // 注意这里 Point 是 (x=col, y=row)
-                }
-            }
+        ChessAI ai = new ChessAI();
+        int[] bestMove = ai.findBestMove(board);
+
+        // 如果 AI 找不到任何合法的棋步，判定为红方胜利
+        if (bestMove == null) {
+            board.gameover = true;
+            JOptionPane.showMessageDialog(null, "红方绝杀！游戏结束！", "胜利", JOptionPane.INFORMATION_MESSAGE);
+            return;
         }
 
-        // 1. 优先吃红棋
-        for (Point from : blackPieces) {
-            for (int toRow = 0; toRow < 10; toRow++) {
-                for (int toCol = 0; toCol < 9; toCol++) {
-                    Piece target = board.getPieceAt(toRow, toCol);
-                    if (target != null && target.isRed()) {
-                        if (board.tryMove(from.y, from.x, toRow, toCol)) {
-                            finishAIMove();
-                            return;
-                        }
-                    }
-                }
-            }
-        }
+        int fromRow = bestMove[0], fromCol = bestMove[1];
+        int toRow = bestMove[2], toCol = bestMove[3];
 
-        // 2. 如果吃不到子，就随便走一步空位
-        for (Point from : blackPieces) {
-            for (int toRow = 0; toRow < 10; toRow++) {
-                for (int toCol = 0; toCol < 9; toCol++) {
-                    if (board.tryMove(from.y, from.x, toRow, toCol)) {
-                        finishAIMove();
-                        return;
-                    }
-                }
-            }
-        }
-    }
-
-    private void finishAIMove() {
-        boardPanel.repaint();
-        ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);
-        if (frame != null) {
-            frame.updateGameInfo();
+        // 依然调用你原本的 tryMove，这样你的绝杀逻辑和阵亡记录全都会生效
+        if (board.tryMove(fromRow, fromCol, toRow, toCol)) {
+            boardPanel.repaint();
+            ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);
+            if (frame != null) frame.updateGameInfo();
         }
     }
 }

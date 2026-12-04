@@ -646,4 +646,13 @@ public class Board {
             return ""; // 如果发生异常，返回空
         }
     }
+
+    // 供 AI 模拟试走使用的接口
+    public Piece[][] getPiecesForAI() {
+        return pieces;
+    }
+
+    public boolean isGameOverForAI() {
+        return gameover;
+    }
 }
