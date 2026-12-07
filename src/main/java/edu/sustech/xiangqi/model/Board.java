@@ -308,6 +308,15 @@ public class Board {
             return can;
         }
 
+        // 试走会动到悔棋记录，先全部存下来，算完再放回去
+        boolean savehaslast = haslast, savehasprev = hasprev;
+        int savelastfromrow = lastfromrow, savelastfromcol = lastfromcol, savelasttorow = lasttorow, savelasttocol = lasttocol;
+        Piece savelasteaten = lasteaten;
+        boolean savelastred = lastred;
+        int saveprevfromrow = prevfromrow, saveprevfromcol = prevfromcol, saveprevtorow = prevtorow, saveprevtocol = prevtocol;
+        Piece savepreveaten = preveaten;
+        boolean saveprevred = prevred;
+
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) {
                 // 自己站的地方不画
@@ -329,6 +338,23 @@ public class Board {
                 }
             }
         }
+
+        // 历史还原，就当没试走过
+        haslast = savehaslast;
+        hasprev = savehasprev;
+        lastfromrow = savelastfromrow;
+        lastfromcol = savelastfromcol;
+        lasttorow = savelasttorow;
+        lasttocol = savelasttocol;
+        lasteaten = savelasteaten;
+        lastred = savelastred;
+        prevfromrow = saveprevfromrow;
+        prevfromcol = saveprevfromcol;
+        prevtorow = saveprevtorow;
+        prevtocol = saveprevtocol;
+        preveaten = savepreveaten;
+        prevred = saveprevred;
+
         return can;
     }
 
