@@ -6,6 +6,7 @@ import edu.sustech.xiangqi.model.Piece;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import edu.sustech.xiangqi.util.SoundPlayer;
 
 public class ChessFrame extends JFrame {
     // 核心组件：棋盘面板
@@ -32,6 +33,8 @@ public class ChessFrame extends JFrame {
 
     public ChessFrame(Board board, boolean isGuest, String username,boolean isAIMode) {
         this.board = board;
+        // 游戏界面背景音乐（会把登录那首停掉）
+        SoundPlayer.get().playloop("music/game.wav");
         this.username = username;
         this.isAIMode=isAIMode;
         super("中国象棋");
@@ -227,7 +230,19 @@ public class ChessFrame extends JFrame {
             if (Board.gameover) {
                 return;
             }
-            if (board.undo()) {
+
+            // 先撤一步
+            boolean ok = board.undo();
+
+            // 人机对战：这一步通常是 AI 走的，再把玩家自己那步也撤掉
+            if (isAIMode && ok) {
+                board.undo();
+            }
+
+            if (ok) {
+                Board.resettick++;   // 告诉 controller：局面变了，清掉旧的选中
+                boardPanel.showSelection(-1, -1);
+                boardPanel.showmoves(null);
                 boardPanel.repaint();
                 updateGameInfo();
             }
@@ -245,6 +260,9 @@ public class ChessFrame extends JFrame {
         restartbtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         restartbtn.addActionListener(e -> {
             board.peace();
+            // 重开后把选中高亮和落点提示清掉，否则会留在屏幕上
+            boardPanel.showSelection(-1, -1);
+            boardPanel.showmoves(null);
             boardPanel.repaint();
             updateGameInfo();
         });

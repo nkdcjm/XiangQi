@@ -9,6 +9,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
+import edu.sustech.xiangqi.util.SoundPlayer;
 
 // 所有的界面逻辑都在这里，继承了 JFrame
 public class LoginFrame extends JFrame {
@@ -20,6 +21,8 @@ public class LoginFrame extends JFrame {
     private Point origin;//记录鼠标按下的初始坐标
 
     public LoginFrame() {
+        // 登录界面背景音乐
+        SoundPlayer.get().playloop("music/login.wav");
         // 1. 窗口基础设置
         setUndecorated(true); // 去掉 Windows 默认的白色标题栏
         setSize(800, 600);    // 窗口大小

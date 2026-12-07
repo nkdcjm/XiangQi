@@ -20,6 +20,7 @@ public class ChessController extends MouseAdapter {
     // 默认 -1 没有选中任何棋子
     private int selectedRow = -1;
     private int selectedCol = -1;
+    private int lastresettick = 0;
 
     public ChessController(Board board, BoardPanel boardPanel,boolean isAIMode) {
         this.board = board;
@@ -31,6 +32,12 @@ public class ChessController extends MouseAdapter {
     public void mouseClicked(MouseEvent event) {
         if (!SwingUtilities.isLeftMouseButton(event)) {
             return;
+        }
+
+        // 有人点过重开了：把旧的选中和落点清掉
+        if (lastresettick != Board.resettick) {
+            lastresettick = Board.resettick;
+            clearSelection();
         }
 
         Point position = boardPanel.getIntersectionAt(event.getX(), event.getY());

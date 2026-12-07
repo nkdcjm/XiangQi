@@ -15,10 +15,20 @@ public class Board {
     private int lasttorow, lasttocol;
     private Piece lasteaten;          // 没吃子就是 null
     private boolean lastred;
+
+    // 再往前一步（人机对战悔棋要退两步，所以要记两格）
+    private boolean hasprev = false;
+    private int prevfromrow, prevfromcol;
+    private int prevtorow, prevtocol;
+    private Piece preveaten;
+    private boolean prevred;
     // 定义棋盘大小
     public static final int ROWS = 10;
     public static final int COLS = 9;
     //判断是否游戏结束
+    // 每次重开 +1，界面靠它知道要清掉旧的选中状态
+    public static int resettick = 0;
+
     public static boolean gameover = false;
     //判断哪一方胜利
     public static boolean redwin = false;
@@ -388,7 +398,16 @@ public class Board {
                 return false;
             }
         }
-        // 记下这一步，供悔棋用
+        // 先把上一步挪到「上上一步」，这样能连续悔两次
+        prevfromrow = lastfromrow;
+        prevfromcol = lastfromcol;
+        prevtorow = lasttorow;
+        prevtocol = lasttocol;
+        preveaten = lasteaten;
+        prevred = lastred;
+        hasprev = haslast;
+
+        // 再记下这一步，供悔棋用
         haslast = true;
         lastfromrow = fromRow;
         lastfromcol = fromCol;
@@ -477,12 +496,23 @@ public class Board {
         redwin = false;
         redkilled = false;
         blackkilled = false;
-        haslast = false;
+
+        // 把「上上一步」提上来，这样还能再悔一次
+        lastfromrow = prevfromrow;
+        lastfromcol = prevfromcol;
+        lasttorow = prevtorow;
+        lasttocol = prevtocol;
+        lasteaten = preveaten;
+        lastred = prevred;
+        haslast = hasprev;
+        hasprev = false;
+
         return true;
     }
 
     // 重新开始
     public void peace() {
+        resettick++;
         // 1. 清空棋盘
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
@@ -507,7 +537,7 @@ public class Board {
         redthreated = false;
         blackthreated = false;
         haslast = false;
-
+        hasprev = false;
     }
 
     // 1. 存档方法
