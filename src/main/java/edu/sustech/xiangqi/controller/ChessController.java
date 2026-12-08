@@ -10,6 +10,8 @@ import javax.swing.*;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.HashSet;
+import java.util.Set;
 
 // 处理点击和选中状态
 public class ChessController extends MouseAdapter {
@@ -119,23 +121,42 @@ public class ChessController extends MouseAdapter {
     // 高级 AI 走棋逻辑 (接入 ChessAI 类)
     private void makeAIMove() {
         ChessAI ai = new ChessAI();
-        int[] bestMove = ai.findBestMove(board);
+        Set<String> triedMoves = new HashSet<>();
+        boolean moved = false;
 
-        // 如果 AI 找不到任何合法的棋步，判定为红方胜利
-        if (bestMove == null) {
-            board.gameover = true;
-            JOptionPane.showMessageDialog(null, "红方绝杀！游戏结束！", "胜利", JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
+        while (!moved) {
+            int[] bestMove = ai.findBestMove(board, triedMoves);
 
-        int fromRow = bestMove[0], fromCol = bestMove[1];
-        int toRow = bestMove[2], toCol = bestMove[3];
+            // 所有候选都走不了，才判定为红方胜利
+            if (bestMove == null) {
+                board.gameover = true;
+                JOptionPane.showMessageDialog(null, "红方绝杀！游戏结束！", "胜利", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
 
-        // 依然调用你原本的 tryMove，这样你的绝杀逻辑和阵亡记录全都会生效
-        if (board.tryMove(fromRow, fromCol, toRow, toCol)) {
-            boardPanel.repaint();
-            ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);
-            if (frame != null) frame.updateGameInfo();
+            int fromRow = bestMove[0], fromCol = bestMove[1];
+            int toRow = bestMove[2], toCol = bestMove[3];
+
+            // 依然调用你原本的 tryMove，这样你的绝杀逻辑和阵亡记录全都会生效
+            if (board.tryMove(fromRow, fromCol, toRow, toCol)) {
+                // AI 走完后：玩家（红方）被将军显示黑字图；被绝杀显示黑方胜利图
+                if (Board.gameover) {
+                    boardPanel.showwin(Board.redwin);
+                } else {
+                    board.threat();
+                    if (Board.redthreated && !board.redkilled) {
+                        boardPanel.showjiangjun(false);
+                    }
+                }
+
+                boardPanel.repaint();
+                ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);
+                if (frame != null) frame.updateGameInfo();
+                moved = true;
+            } else {
+                // 理论上不该发生；真发生了就排除这步再选一次，避免 AI 卡住
+                triedMoves.add(fromRow + "," + fromCol + "," + toRow + "," + toCol);
+            }
         }
     }
 }

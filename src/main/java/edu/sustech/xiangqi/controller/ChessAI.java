@@ -5,6 +5,7 @@ import edu.sustech.xiangqi.model.Piece;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class ChessAI {
 
@@ -22,6 +23,11 @@ public class ChessAI {
 
     //AI 的核心思考方法：计算出当前局面下，黑方（AI）应该走哪一步
     public int[] findBestMove(Board board) {
+        return findBestMove(board, null);
+    }
+
+    // 重载：可以排除已经试过但被规则拒绝的走法
+    public int[] findBestMove(Board board, Set<String> excludedMoves) {
         int[] bestMove = null;
         int bestValue = Integer.MAX_VALUE; // 核心：黑方追求的是分数“越小越好”（因为红方分高，红方分低说明黑方优势大）
 
@@ -42,8 +48,13 @@ public class ChessAI {
 
             for (int toRow = 0; toRow < 10; toRow++) {
                 for (int toCol = 0; toCol < 9; toCol++) {
-                    // 如果这步棋符合规则（没越界、没吃自己人、符合棋子走法）
+                    // 完整规则校验：包括解将、将帅照面，不只是棋子形状
                     if (isValidMove(board, p, fromRow, fromCol, toRow, toCol)) {
+                        String moveKey = fromRow + "," + fromCol + "," + toRow + "," + toCol;
+                        if (excludedMoves != null && excludedMoves.contains(moveKey)) {
+                            continue;
+                        }
+
                         Piece target = board.getPieceAt(toRow, toCol); // 记录被吃的子（如果有）
 
                         // 模拟试走：在代码里偷偷把棋子挪过去，看看会发生什么
@@ -158,11 +169,8 @@ public class ChessAI {
         return moves;
     }
 
-    //AI 专用走法校验（只校验基础规则，防止自己吃自己，或者违规移动）
+    //AI 专用走法校验：复用 Board 的完整规则，但不留下任何试走痕迹
     private boolean isValidMove(Board board, Piece p, int fr, int fc, int tr, int tc) {
-        if (!board.isInside(tr, tc) || (fr == tr && fc == tc)) return false;
-        Piece target = board.getPieceAt(tr, tc);
-        if (target != null && target.isRed() == p.isRed()) return false;
-        return p.canMove(board, fr, fc, tr, tc);
+        return board.isMoveLegalForColor(fr, fc, tr, tc, p.isRed());
     }
 }

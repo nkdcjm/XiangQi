@@ -206,35 +206,17 @@ public class Board {
         return findgeneral;
     }
 
-    //检查红方有没有可以走动的棋子
+    //检查红方有没有可以走动的棋子（完整规则，包含将帅照面和解将）
     public boolean redcanmove() {
         for (int i = 0; i < ROWS; i++) {
             for (int i1 = 0; i1 < COLS; i1++) {
                 if (pieces[i][i1] == null || !pieces[i][i1].isRed()) {
                     continue;
                 }
-                Piece p = pieces[i][i1];
                 for (int tr = 0; tr < ROWS; tr++) {
                     for (int tc = 0; tc < COLS; tc++) {
-                        if (tr == i && tc == i1) {
-                            continue;                     // 原地不算走
-                        }
-                        Piece target = pieces[tr][tc];
-                        if (target != null && target.isRed()) {
-                            continue;                     // 自己人挡着，不能吃
-                        }
-                        if (p.canMove(this, i, i1, tr, tc)) {
-                            //试走一步，看看走完自己还被子不被将
-                            pieces[i][i1] = null;
-                            pieces[tr][tc] = p;
-                            threat();
-                            boolean stillcheck = redthreated;
-                            //撤回
-                            pieces[i][i1] = p;
-                            pieces[tr][tc] = target;
-                            if (!stillcheck) {
-                                return true;
-                            }
+                        if (isMoveLegalForColor(i, i1, tr, tc, true)) {
+                            return true;
                         }
                     }
                 }
@@ -243,35 +225,17 @@ public class Board {
         return false;
     }
 
-    //检查黑方有没有能动的棋子
+    //检查黑方有没有能动的棋子（完整规则，包含将帅照面和解将）
     public boolean blackcanmove() {
         for (int i = 0; i < ROWS; i++) {
             for (int i1 = 0; i1 < COLS; i1++) {
                 if (pieces[i][i1] == null || pieces[i][i1].isRed()) {
                     continue;
                 }
-                Piece p = pieces[i][i1];
                 for (int tr = 0; tr < ROWS; tr++) {
                     for (int tc = 0; tc < COLS; tc++) {
-                        if (tr == i && tc == i1) {
-                            continue;                     // 原地不算走
-                        }
-                        Piece target = pieces[tr][tc];
-                        if (target != null && !target.isRed()) {
-                            continue;                     // 自己人挡着，不能吃
-                        }
-                        if (p.canMove(this, i, i1, tr, tc)) {
-                            //试走一步，看看走完自己还被子不被将
-                            pieces[i][i1] = null;
-                            pieces[tr][tc] = p;
-                            threat();
-                            boolean stillcheck = blackthreated;
-                            //撤回
-                            pieces[i][i1] = p;
-                            pieces[tr][tc] = target;
-                            if (!stillcheck) {
-                                return true;
-                            }
+                        if (isMoveLegalForColor(i, i1, tr, tc, false)) {
+                            return true;
                         }
                     }
                 }
@@ -356,6 +320,61 @@ public class Board {
         prevred = saveprevred;
 
         return can;
+    }
+
+    // AI 搜索专用：完整校验走法，但不改回合、悔棋记录、胜负和阵亡名单
+    public boolean isMoveLegalForColor(int fromRow, int fromCol, int toRow, int toCol, boolean isRedMover) {
+        if (!isInside(fromRow, fromCol) || !isInside(toRow, toCol)) {
+            return false;
+        }
+        if (fromRow == toRow && fromCol == toCol) {
+            return false;
+        }
+
+        Piece piece = getPieceAt(fromRow, fromCol);
+        if (piece == null || piece.isRed() != isRedMover) {
+            return false;
+        }
+
+        Piece target = getPieceAt(toRow, toCol);
+        if (target != null && target.isRed() == piece.isRed()) {
+            return false;
+        }
+
+        if (!piece.canMove(this, fromRow, fromCol, toRow, toCol)) {
+            return false;
+        }
+
+        boolean oldRedThreated = redthreated;
+        boolean oldBlackThreated = blackthreated;
+
+        pieces[fromRow][fromCol] = null;
+        pieces[toRow][toCol] = piece;
+
+        boolean legal = true;
+
+        int[][] generals = findGenerals();
+        if (generals[0][1] == generals[1][1]
+                && generals[0][1] != 0 && generals[1][1] != 0
+                && waycount(generals[0][0], generals[1][0], generals[0][1], generals[1][1]) == 0) {
+            legal = false;
+        }
+
+        if (legal && threat()) {
+            if (isRedMover && redthreated) {
+                legal = false;
+            }
+            if (!isRedMover && blackthreated) {
+                legal = false;
+            }
+        }
+
+        pieces[fromRow][fromCol] = piece;
+        pieces[toRow][toCol] = target;
+        redthreated = oldRedThreated;
+        blackthreated = oldBlackThreated;
+
+        return legal;
     }
 
     public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {
