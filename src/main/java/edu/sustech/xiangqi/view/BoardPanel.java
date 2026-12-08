@@ -9,10 +9,6 @@ import java.awt.*;
 // 绘制棋盘、棋子和选中效果
 public final class BoardPanel extends JPanel {
     private static final long serialVersionUID = 1L;
-    //    private static final int CELL_SIZE = 52;
-//    private static final int MARGIN = 36;
-//    private static final int PIECE_RADIUS = 21;
-//    private static final int HIT_RADIUS = 23;
     //成员变量 动态修改
     private int CELL_SIZE = 52;
     private int MARGIN = 36;
@@ -439,13 +435,6 @@ public final class BoardPanel extends JPanel {
         g.drawString(text, x - metrics.stringWidth(text) / 2, baseline);
     }
 
-    //    private int screenX(int col) {
-//        return MARGIN + col * CELL_SIZE;
-//    }
-//
-//    private int screenY(int row) {
-//        return MARGIN + row * CELL_SIZE;
-//    }
     // 新增这个方法，用来实时计算当前的缩放比例和居中位置
     private void updateLayout() {
         int w = getWidth();
