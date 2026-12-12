@@ -119,10 +119,10 @@ public final class BoardPanel extends JPanel {
             g.fillRect(0, 0, getWidth(), getHeight());
         }
 
-        // 2. 画棋盘线（你原本的代码）
+        // 2. 画棋盘线
         drawBoard(g);
 
-        // 3. 画棋子（你原本的代码）
+        // 3. 画棋子
         drawPieces(g);
 
         // 落点提示：白点=能走，红点=形状能走但过不了
@@ -153,8 +153,8 @@ public final class BoardPanel extends JPanel {
 
         // 1. 画回合文字 (棋盘正上方居中)
         g.setFont(new Font("楷体", Font.BOLD, 28));
-        String turnText = board.isRedToMove() ? "红方走棋" : "黑方走棋";
-        String roundText = "第 " + board.roundCount + " 回合";
+        String turnText = board.isRedToMove() ? "红方走棋" : "黑方走棋";//判断
+        String roundText = "第 " + board.roundCount + " 回合";//回合数
 
         // 计算居中的 X 坐标
         FontMetrics fm = g.getFontMetrics();

@@ -10,10 +10,10 @@ import edu.sustech.xiangqi.util.SoundPlayer;
 
 public class ChessFrame extends JFrame {
     // 核心组件：棋盘面板
-    private final Board board;
-    private final BoardPanel boardPanel;
-    private final String username;
-    private boolean isAIMode;
+    private final Board board;//棋盘
+    private final BoardPanel boardPanel;//自定义面板，用于棋盘的绘制
+    private final String username;//用户名
+    private boolean isAIMode;//是否为AI模式
     //用来在后面更新界面
     private JLabel turnLabel;       // 回合文字
     private JLabel roundLabel;      // 第几回合
@@ -21,14 +21,14 @@ public class ChessFrame extends JFrame {
     private JTextArea blackLostArea;// 黑方阵亡区
 
     // 拖拽用的起点
-    private Point origin;
+    private Point origin;//保存鼠标按下时的坐标，用来实现窗口拖拽
 
     // 全屏状态记录
-    private Rectangle normalBounds = null;
-    private boolean isFullScreen = false;
+    private Rectangle normalBounds = null;//记录窗口非全屏位置和大小，退出全屏时恢复
+    private boolean isFullScreen = false;//是否为全屏状态
 
     public ChessFrame(Board board) {
-        this(board, false, "DefaultUser",false);
+        this(board, false, "DefaultUser",false);//isGuest默认为false，isAIMode默认为false
     }
 
     public ChessFrame(Board board, boolean isGuest, String username,boolean isAIMode) {
@@ -48,9 +48,9 @@ public class ChessFrame extends JFrame {
         // 2. 初始化主面板和棋盘 (提前初始化，防止报错)
         JPanel mainPanel = new JPanel(new BorderLayout());
         mainPanel.setBackground(new Color(30, 30, 30));
-        setContentPane(mainPanel);
+        setContentPane(mainPanel);//将主面板设置为内容面板
 
-        // 【关键】把棋盘面板提前创建出来，后面的按钮就能直接引用它了
+        // 把棋盘面板提前创建出来，后面的按钮就能直接引用它
         boardPanel = new BoardPanel(board);
 
         // 3. 顶部自定义“标题栏”
@@ -61,26 +61,27 @@ public class ChessFrame extends JFrame {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                if (titleBgImage != null && titleBgImage.getWidth(null) > 0) {
+                if (titleBgImage != null && titleBgImage.getWidth(null) > 0) {//背景图不为空，并且背景图加载成功即有宽度值
                     // 将龙纹图拉伸铺满整个标题栏
                     g.drawImage(titleBgImage, 0, 0, getWidth(), getHeight(), this);
                 }
             }
         };
         titleBar.setPreferredSize(new Dimension(1000, 40));
-        // 不用 setBackground，已经被重绘方法接管了
+        // 有图片，不用 setBackground()
 
         // 创建标签，并设置为居中对齐 (SwingConstants.CENTER)
         JLabel titleLabel = new JLabel("中国象棋 - 楚河汉界", SwingConstants.CENTER);
         // 换一个帅气的颜色：亮金色 (RGB: 255, 215, 0)
         titleLabel.setForeground(new Color(255, 215, 0));
-        /* 字体建议换成“楷体”或“行书”，字号加大到 20，更有古风感 */
+        //设置字体样式
         titleLabel.setFont(new Font("楷体", Font.BOLD, 20));
         // 初始大小先随便给，重点是宽度必须铺满（比如 1000），X 坐标设为 0
         titleLabel.setBounds(0, 0, 1000, 40);
+        //添加标签到标题栏
         titleBar.add(titleLabel);
 
-        // 4. 全屏按钮 (纯代码绘制)
+        // 4. 全屏按钮
         JButton fullScreenBtn = new JButton() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -111,15 +112,15 @@ public class ChessFrame extends JFrame {
         fullScreenBtn.setBorderPainted(false);
         fullScreenBtn.setFocusPainted(false);
         fullScreenBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        fullScreenBtn.setBounds(910, 5, 30, 30);
+        fullScreenBtn.setBounds(910, 5, 30, 30);//定位到标题栏右侧
 
         // 全屏切换逻辑（保留任务栏版）
         fullScreenBtn.addActionListener(e -> {
             if (!isFullScreen) {
-                normalBounds = getBounds(); // 记住当前大小
+                normalBounds = getBounds();//保存窗口非全屏位置和大小
 
                 // 获取屏幕可用区域（自动避开任务栏）
-                Rectangle usableBounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+                Rectangle usableBounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();//获取本机屏幕环境，获取最大可用窗口区域
                 setBounds(usableBounds); // 将窗口设置到可用区域
 
                 isFullScreen = true;
@@ -130,13 +131,13 @@ public class ChessFrame extends JFrame {
             }
 
             // 强制重绘，防止黑边
-            SwingUtilities.invokeLater(() -> {
-                revalidate();
+            SwingUtilities.invokeLater(() -> {//把界面更新任务投递到Swing事件队列EDT中
+                revalidate();//重新验证布局，重新计算组件位置和大小
                 repaint();
                 boardPanel.revalidate();
                 boardPanel.repaint();
             });
-            fullScreenBtn.repaint();
+            fullScreenBtn.repaint();//重绘全屏按钮，防止黑边
         });
         titleBar.add(fullScreenBtn);
 
@@ -148,7 +149,7 @@ public class ChessFrame extends JFrame {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2d = (Graphics2D) g.create();
                 g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                if (getModel().isRollover()) {
+                if (getModel().isRollover()) {//鼠标悬停变红
                     g2d.drawImage(closeHover, 0, 0, getWidth(), getHeight(), this);
                 } else {
                     g2d.drawImage(closeNormal, 0, 0, getWidth(), getHeight(), this);
@@ -174,16 +175,16 @@ public class ChessFrame extends JFrame {
             }
         });
 
-        //右侧专属控制面板
-        JPanel rightPanel = new JPanel(null);
+        //6.右侧专属控制面板
+        JPanel rightPanel = new JPanel(null);//
         rightPanel.setPreferredSize(new Dimension(100, 0)); // 宽度 100 像素
         rightPanel.setBackground(new Color(25, 25, 25)); // 侧边栏颜色
 
         // 字体样式，用于右侧按钮
         Font sideBtnFont = new Font("楷体", Font.BOLD, 18);
-        if (!isGuest) {
+        if (!isGuest) {//非游客模式
             //存档
-            JButton saveBtn = new JButton("存档");
+            JButton saveBtn = new JButton("存档");//按钮
             saveBtn.setBounds(10, 50, 80, 45);
             saveBtn.setBackground(new Color(40, 40, 40));
             saveBtn.setForeground(new Color(255, 215, 0));
@@ -194,14 +195,14 @@ public class ChessFrame extends JFrame {
             saveBtn.addActionListener(e -> {
                 // 弹出一个输入框，让玩家选择存在哪个位置
                 String input = JOptionPane.showInputDialog(this, "请输入存档位 (1到6):", "选择存档位", JOptionPane.QUESTION_MESSAGE);
-                if (input != null && (input.matches("[1-6]"))) {
+                if (input != null && (input.matches("[1-6]"))) {//输入合法且不为空
                     board.saveGame(username + "_save" + input + ".txt"); // 存为 save1.txt 或 save2.txt
                     JOptionPane.showMessageDialog(this, "成功存入存档位 " + input + "！", "提示", JOptionPane.INFORMATION_MESSAGE);
                 }
             });
             rightPanel.add(saveBtn);
             //读档
-            JButton loadBtn = new JButton("读档");
+            JButton loadBtn = new JButton("读档");//按钮
             loadBtn.setBounds(10, 110, 80, 45);
             loadBtn.setBackground(new Color(40, 40, 40));
             loadBtn.setForeground(new Color(255, 215, 0));
@@ -210,15 +211,15 @@ public class ChessFrame extends JFrame {
             loadBtn.setBorderPainted(false);
             loadBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             loadBtn.addActionListener(e -> {
-                // 不再直接读档，而是打开我们刚写好的带缩略图的弹窗！
-                LoadGameDialog dialog = new LoadGameDialog(this, board, boardPanel, username);
+                //打开带缩略图的弹窗
+                LoadGameDialog dialog = new LoadGameDialog(this, board, boardPanel, username);//创建一个新的对话框
                 dialog.setVisible(true); // 显示弹窗
             });
             rightPanel.add(loadBtn);
         }
 
-        // 悔棋按钮（所有模式都可见）
-        JButton newBtn = new JButton("悔棋");
+        // 悔棋按钮
+        JButton newBtn = new JButton("悔棋");//按钮
         newBtn.setBounds(10, 170, 80, 45);
         newBtn.setBackground(new Color(40, 40, 40));
         newBtn.setForeground(new Color(255, 215, 0));
@@ -227,19 +228,19 @@ public class ChessFrame extends JFrame {
         newBtn.setBorderPainted(false);
         newBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         newBtn.addActionListener(e -> {
-            if (Board.gameover) {
+            if (Board.gameover) {//对局结束
                 return;
             }
 
             // 先撤一步
-            boolean ok = board.undo();
+            boolean ok = board.undo();//判断是否撤一步
 
             // 人机对战：这一步通常是 AI 走的，再把玩家自己那步也撤掉
-            if (isAIMode && ok) {
+            if (isAIMode && ok) {//人机对战，且悔棋成功
                 board.undo();
             }
 
-            if (ok) {
+            if (ok) {//悔棋成功
                 Board.resettick++;   // 告诉 controller：局面变了，清掉旧的选中
                 boardPanel.showSelection(-1, -1);
                 boardPanel.showmoves(null);
@@ -333,21 +334,22 @@ public class ChessFrame extends JFrame {
         rightPanel.add(peacebtn);
 
         // 阵亡区（放在右侧下方，中间留空）
-        JLabel redLostTitle = new JLabel("红方阵亡:");
+        //红方阵亡区域
+        JLabel redLostTitle = new JLabel("红方阵亡:");//标签
         redLostTitle.setBounds(20, 450, 80, 20);
-        redLostTitle.setForeground(new Color(200, 200, 200));
+        redLostTitle.setForeground(new Color(200, 200, 200));//设置字体颜色
         redLostTitle.setFont(new Font("微软雅黑", Font.BOLD, 12));
-        rightPanel.add(redLostTitle);
+        rightPanel.add(redLostTitle);//添加文字标签
 
-        redLostArea = new JTextArea();
+        redLostArea = new JTextArea();//多行文本框，放棋子名称
         redLostArea.setBounds(10, 475, 100, 180);
-        redLostArea.setBackground(new Color(35, 35, 35));
-        redLostArea.setForeground(new Color(220, 50, 50));
-        redLostArea.setEditable(false);
-        redLostArea.setLineWrap(true);
+        redLostArea.setBackground(new Color(35, 35, 35));//深灰
+        redLostArea.setForeground(new Color(220, 50, 50));//设置棋子名称的颜色
+        redLostArea.setEditable(false);//用户不能手动修改文字
+        redLostArea.setLineWrap(true);//自动换行
         redLostArea.setFont(new Font("楷体", Font.BOLD, 14));
-        rightPanel.add(redLostArea);
-
+        rightPanel.add(redLostArea);//添加文本框
+        //黑方阵亡区域
         JLabel blackLostTitle = new JLabel("黑方阵亡:");
         blackLostTitle.setBounds(20, 680, 80, 20);
         blackLostTitle.setForeground(new Color(200, 200, 200));
@@ -364,30 +366,30 @@ public class ChessFrame extends JFrame {
         rightPanel.add(blackLostArea);
 
         //拼装
-        mainPanel.add(titleBar, BorderLayout.NORTH);
-        mainPanel.add(boardPanel, BorderLayout.CENTER);
-        mainPanel.add(rightPanel, BorderLayout.EAST);
+        mainPanel.add(titleBar, BorderLayout.NORTH);//标题栏
+        mainPanel.add(boardPanel, BorderLayout.CENTER);//棋盘
+        mainPanel.add(rightPanel, BorderLayout.EAST);//右侧面板
 
         // 7. 交互逻辑：拖拽与拉伸
         // 7.1 顶部标题栏拖拽 (支持全屏状态下拖拽退出全屏)
-        titleBar.addMouseListener(new MouseAdapter() {
+        titleBar.addMouseListener(new MouseAdapter() {//鼠标监听器
             @Override
-            public void mousePressed(MouseEvent e) {
-                origin = e.getPoint();
+            public void mousePressed(MouseEvent e) {//鼠标按下事件
+                origin = e.getPoint();//获取鼠标位置
             }
         });
-        titleBar.addMouseMotionListener(new MouseMotionAdapter() {
+        titleBar.addMouseMotionListener(new MouseMotionAdapter() {//鼠标移动监听器
             @Override
-            public void mouseDragged(MouseEvent e) {
-                if (origin != null) {
+            public void mouseDragged(MouseEvent e) {//鼠标拖拽事件
+                if (origin != null) {//如果鼠标位置不为空
                     // 如果当前是全屏状态
-                    if (isFullScreen) {
+                    if (isFullScreen) {//全屏
                         // 1. 获取鼠标在屏幕上的绝对位置
                         Point mouseOnScreen = e.getLocationOnScreen();
 
                         // 2. 退出全屏，恢复原来的窗口大小
-                        setExtendedState(JFrame.NORMAL);
-                        setBounds(normalBounds);
+                        setExtendedState(JFrame.NORMAL);//改成普通窗口
+                        setBounds(normalBounds);//恢复成开始的窗口大小
                         isFullScreen = false;
 
                         // 3. 重绘防止黑边
@@ -399,20 +401,20 @@ public class ChessFrame extends JFrame {
                         });
                         fullScreenBtn.repaint();
 
-                        // 4. 平滑过渡：让恢复后的窗口瞬间吸附到鼠标位置，不突兀
+                        // 4. 让恢复后的窗口瞬间吸附到鼠标位置
                         // 把鼠标放在新窗口标题栏的中间偏下一点的位置
                         int newX = mouseOnScreen.x - titleBar.getWidth() / 2;
                         int newY = mouseOnScreen.y - 20;
-                        setLocation(newX, newY);
+                        setLocation(newX, newY);//改变鼠标位置
 
                         // 5. 更新拖拽起点，防止鼠标一直吸附
-                        origin = new Point(titleBar.getWidth() / 2, 20);
+                        origin = new Point(titleBar.getWidth() / 2, 20);//更新origin
                         return;
                     }
 
                     // 如果是普通窗口状态，直接执行拖拽
-                    Point p = getLocation();
-                    setLocation(p.x + e.getX() - origin.x, p.y + e.getY() - origin.y);
+                    Point p = getLocation();//窗口左上角的位置
+                    setLocation(p.x + e.getX() - origin.x, p.y + e.getY() - origin.y);//p是窗口原来位置，e.getX()和e.getY()是鼠标相对于titleBar的位置，origin.x和origin.y是按下时鼠标相对于窗口左上角的位置
                 }
             }
         });
@@ -421,15 +423,15 @@ public class ChessFrame extends JFrame {
         Point start = new Point();
         boardPanel.addMouseListener(new MouseAdapter() {
             public void mousePressed(MouseEvent e) {
-                start.setLocation(e.getX(), e.getY());
+                start.setLocation(e.getX(), e.getY());//初始位置
             }
         });
         boardPanel.addMouseMotionListener(new MouseMotionAdapter() {
-            public void mouseMoved(MouseEvent e) {
-                if (e.getX() > boardPanel.getWidth() - 15 && e.getY() > boardPanel.getHeight() - 15) {
-                    boardPanel.setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR));
+            public void mouseMoved(MouseEvent e) {//鼠标移动事件
+                if (e.getX() > boardPanel.getWidth() - 15 && e.getY() > boardPanel.getHeight() - 15) {//在右下角最后15像素的区域中变成右下拉伸箭头
+                    boardPanel.setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR));//右下双向斜箭头
                 } else {
-                    boardPanel.setCursor(Cursor.getDefaultCursor());
+                    boardPanel.setCursor(Cursor.getDefaultCursor());//系统默认箭头光标
                 }
             }
 
@@ -441,11 +443,11 @@ public class ChessFrame extends JFrame {
                         setSize(newWidth, newHeight);
                     }
                 }
-                start.setLocation(e.getX(), e.getY());
+                start.setLocation(e.getX(), e.getY());//更新起点
             }
         });
 
-        // 8. 只要窗口大小变了，强制重绘面板
+        // 8. 强制重绘面板，防止黑边
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
@@ -461,14 +463,14 @@ public class ChessFrame extends JFrame {
         return boardPanel;
     }
 
-    public void updateGameInfo() {
-
-        if (redLostArea != null && board.redCaptured != null) {
-            StringBuilder redText = new StringBuilder();
+    public void updateGameInfo() {//更新阵亡棋子界面信息
+        //红方
+        if (redLostArea != null && board.redCaptured != null) {//如果棋盘上有红方阵亡的棋子
+            StringBuilder redText = new StringBuilder();//拼接字符串
             for (Piece p : board.redCaptured) redText.append(p.getName()).append(" ");
             redLostArea.setText(redText.toString());
         }
-
+        //黑方
         if (blackLostArea != null && board.blackCaptured != null) {
             StringBuilder blackText = new StringBuilder();
             for (Piece p : board.blackCaptured) blackText.append(p.getName()).append(" ");

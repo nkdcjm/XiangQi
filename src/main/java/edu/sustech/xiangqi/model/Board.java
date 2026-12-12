@@ -4,22 +4,22 @@ package edu.sustech.xiangqi.model;
 
 public class Board {
     // 记录当前是第几回合
-    public int roundCount = 1;
+    public int roundCount = 1;//回合
     // 记录阵亡的棋子
     public java.util.List<Piece> redCaptured = new java.util.ArrayList<>();
     public java.util.List<Piece> blackCaptured = new java.util.ArrayList<>();
 
     // 上一步的记录（只够悔一步）
-    private boolean haslast = false;
-    private int lastfromrow, lastfromcol;
-    private int lasttorow, lasttocol;
-    private Piece lasteaten;          // 没吃子就是 null
-    private boolean lastred;
+    private boolean haslast = false;//是否有上一步
+    private int lastfromrow, lastfromcol;//上一步的起始位置
+    private int lasttorow, lasttocol;//上一步的终止位置
+    private Piece lasteaten;//上一步吃掉的棋子，如果没有吃子，则为null
+    private boolean lastred;//上一步是否为红方
 
     // 再往前一步（人机对战悔棋要退两步，所以要记两格）
-    private boolean hasprev = false;
-    private int prevfromrow, prevfromcol;
-    private int prevtorow, prevtocol;
+    private boolean hasprev = false;//是否存在更早一步记录
+    private int prevfromrow, prevfromcol;//更早一步的起始位置
+    private int prevtorow, prevtocol;//更早一步的终止位置
     private Piece preveaten;
     private boolean prevred;
     // 定义棋盘大小
@@ -324,15 +324,15 @@ public class Board {
 
     // AI 搜索专用：完整校验走法，但不改回合、悔棋记录、胜负和阵亡名单
     public boolean isMoveLegalForColor(int fromRow, int fromCol, int toRow, int toCol, boolean isRedMover) {
-        if (!isInside(fromRow, fromCol) || !isInside(toRow, toCol)) {
+        if (!isInside(fromRow, fromCol) || !isInside(toRow, toCol)) {//判断是否在棋盘内
             return false;
         }
-        if (fromRow == toRow && fromCol == toCol) {
+        if (fromRow == toRow && fromCol == toCol) {//判断是否是同一个位置
             return false;
         }
 
-        Piece piece = getPieceAt(fromRow, fromCol);
-        if (piece == null || piece.isRed() != isRedMover) {
+        Piece piece = getPieceAt(fromRow, fromCol);//获取棋子
+        if (piece == null || piece.isRed() != isRedMover) {//判断是否是同一颜色
             return false;
         }
 
@@ -588,7 +588,7 @@ public class Board {
     // 1. 存档方法
     public void saveGame(String filename) {
         // 1. 用一个 StringBuilder 把所有数据拼成一大段长文字
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder();//
         // 先把当前该谁走拼进去
         sb.append("TURN,").append(redToMove).append("\n");
         sb.append("ROUND,").append(roundCount).append("\n");
@@ -596,19 +596,19 @@ public class Board {
         // 遍历整个棋盘，把每一个棋子的位置、颜色、名字拼进去
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
-                Piece p = pieces[row][col];
-                if (p != null) {
-                    sb.append(row).append(",").append(col).append(",")
-                            .append(p.isRed()).append(",").append(p.getName()).append("\n");
+                Piece p = pieces[row][col];//获得位置
+                if (p != null) {//只保存有棋子的格子
+                    sb.append(row).append(",").append(col).append(",").append(p.isRed()).append(",").append(p.getName()).append("\n");
                 }
             }
         }
 
         // 2. 调用刚才写的工具方法，给这一大段文字算一个指纹
-        String hash = calculateHash(sb.toString());
+        String hash = calculateHash(sb.toString());//传给calculateHash,算出哈希摘要，并保存到hash中，检测存档文件是否被修改
 
         // 3. 开始写入文件
-        try (java.io.PrintWriter writer = new java.io.PrintWriter(filename)) {
+        try (java.io.PrintWriter writer = new java.io.PrintWriter(filename)) {//创建PrintWriter对象，并传入文件名
+            //try-with-resources语句，自动关闭流，不用手动close()
             // 第一行：写上 HASH, 加上算出来的指纹（这是防盗门）
             writer.println("HASH," + hash);
             // 第二行及以后：写入原本的棋局数据
@@ -623,30 +623,30 @@ public class Board {
         java.io.File file = new java.io.File(filename);
         if (!file.exists()) return; // 文件不存在直接退出
 
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file))) {
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file))) {//创建BufferedReader对象，并传入文件名
             // 第一步：校验防盗门（读取第一行的指纹）
-            String firstLine = reader.readLine();
-            // 如果第一行是空的，或者不是以 HASH, 开头，说明是旧版存档或者被乱改了
+            String firstLine = reader.readLine();//读取第一行
+            // 如果第一行是空的，或者不是以 HASH, 开头，说明存档被改了
             if (firstLine == null || !firstLine.startsWith("HASH,")) {
                 javax.swing.JOptionPane.showMessageDialog(null, "存档格式错误或已损坏！", "非法存档", javax.swing.JOptionPane.ERROR_MESSAGE);
                 return;
             }
             // 把保存的指纹提取出来
-            String savedHash = firstLine.substring(5);
+            String savedHash = firstLine.substring(5);//从第五个字符开始截取到末尾
 
             // 第二步：读取剩下的棋局数据，并重新拼起来
             StringBuilder sb = new StringBuilder();
             String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line).append("\n"); // 读一行拼一行
+            while ((line = reader.readLine()) != null) {//读取一行，如果不为空，就拼一行
+                sb.append(line).append("\n");//把读取的行拼到sb中，并换行
             }
 
             // 第三步：重新算指纹，并比对
             // 用刚刚读出来的数据，再算一次指纹
-            String currentHash = calculateHash(sb.toString());
-            // 如果算出来的和文件里存的不一样，说明文件被改了！
+            String currentHash = calculateHash(sb.toString());//重新计算指纹
+            // 如果算出来的和文件里存的不一样，说明存档被改
             if (!savedHash.equals(currentHash)) {
-                javax.swing.JOptionPane.showMessageDialog(null, "警告：该存档已被恶意修改，无法读取！", "非法存档", javax.swing.JOptionPane.ERROR_MESSAGE);
+                javax.swing.JOptionPane.showMessageDialog(null, "警告：该存档已被恶意修改，无法读取！", "非法存档", javax.swing.JOptionPane.ERROR_MESSAGE);//null指居中
                 return; // 直接强制中断，不加载后面的内容
             }
 
@@ -657,40 +657,108 @@ public class Board {
                     pieces[r][c] = null;
                 }
             }
-            if (redCaptured != null) redCaptured.clear();
-            if (blackCaptured != null) blackCaptured.clear();
+
+            if (redCaptured != null) redCaptured.clear();//清空红方
+            if (blackCaptured != null) blackCaptured.clear();//清空黑方
             // 2. 把拼好的长文字，按行（\n）切分开
-            String[] lines = sb.toString().split("\n");
+            String[] lines = sb.toString().split("\n");//按换行符切分，把棋盘信息保存到lines数组中
             // 遍历每一行，解析数据
             for (String l : lines) {
-                if (l.startsWith("TURN,")) {
+                if (l.startsWith("TURN,")) {//判断这行是否有回合标记
                     // 如果是回合信息，就恢复该谁走
-                    redToMove = Boolean.parseBoolean(l.split(",")[1]);
-                } else if (l.startsWith("ROUND,")) {
-                    roundCount = Integer.parseInt(l.split(",")[1]);
+                    redToMove = Boolean.parseBoolean(l.split(",")[1]);//把回合信息转换成布尔值
+                } else if (l.startsWith("ROUND,")) {//判断这行是否有回合数标记
+                    roundCount = Integer.parseInt(l.split(",")[1]);//把回合数信息转换成整数
                 } else {
                     // 如果是棋子信息，就按逗号切开
                     String[] parts = l.split(",");
                     if (parts.length == 4) {
-                        int r = Integer.parseInt(parts[0]);
-                        int c = Integer.parseInt(parts[1]);
-                        boolean isRed = Boolean.parseBoolean(parts[2]);
-                        String name = parts[3];
+                        int r = Integer.parseInt(parts[0]);//把行信息转换成整数
+                        int c = Integer.parseInt(parts[1]);//把列信息转换成整数
+                        boolean isRed = Boolean.parseBoolean(parts[2]);//把颜色信息转换成布尔值
+                        String name = parts[3];//棋子名称
 
                         // 根据名字生成新的棋子对象，放回棋盘
-                        Piece newPiece = createPieceByName(name, isRed);
+                        Piece newPiece = createPieceByName(name, isRed);//生成新的棋子对象
                         if (newPiece != null) {
                             pieces[r][c] = newPiece;
                         }
                     }
                 }
             }
+
+            // 存档文件不单独保存阵亡名单，按读档后的棋盘重新推导
+            rebuildCapturedLists();//调用方法重新计算阵亡棋子
+
+            // 清理上一局残留状态，避免读档后还停留在将军/结束界面
+            gameover = false;//结束
+            redwin = false;//红方胜利
+            redkilled = false;//将军
+            blackkilled = false;//将军
+            threat();//重新计算将军
+            haslast = false;//悔棋
+            hasprev = false;//悔棋
+            resettick++;//重置计时器，避免读档后仍停留在计时界面
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    // 3. 辅助方法：根据名字翻译成棋子对象（简繁都认）
+    // 根据当前棋盘，重新计算双方阵亡棋子
+    private void rebuildCapturedLists() {
+        String[] redInitial = {"帥", "俥", "馬", "炮", "相", "仕", "兵"};//红方开局棋子
+        int[] redCount = {1, 2, 2, 2, 2, 2, 5};//红方开局棋子数量
+        String[] blackInitial = {"將", "車", "馬", "砲", "象", "士", "卒"};
+        int[] blackCount = {1, 2, 2, 2, 2, 2, 5};
+
+        String[] redKey = new String[redInitial.length];//红方开局棋子内部标准标识名
+        String[] blackKey = new String[blackInitial.length];//黑方开局棋子内部标准标识名
+        for (int i = 0; i < redInitial.length; i++) {//遍历红方阵亡棋子
+            redKey[i] = createPieceByName(redInitial[i], true).getName();//根据名字颜色生成新的棋子对象
+        }
+        for (int i = 0; i < blackInitial.length; i++) {//遍历黑方阵亡棋子
+            blackKey[i] = createPieceByName(blackInitial[i], false).getName();//根据名字颜色生成新的棋子对象
+        }
+
+        for (int r = 0; r < ROWS; r++) {//遍历棋盘
+            for (int c = 0; c < COLS; c++) {
+                Piece p = pieces[r][c];
+                if (p == null) {//如果棋子为空，跳过
+                    continue;
+                }
+
+                Piece canonical = createPieceByName(p.getName(), p.isRed());//根据名字颜色生成新的棋子对象
+                if (canonical == null) {//如果生成新的棋子对象为空，说明是无效的棋子，跳过
+                    continue;
+                }
+                String key = canonical.getName();//拿到新的棋子对象的名字
+
+                String[] keys = p.isRed() ? redKey : blackKey;//取红黑key
+                int[] counts = p.isRed() ? redCount : blackCount;//取红黑count
+                for (int i = 0; i < keys.length; i++) {
+                    if (keys[i].equals(key)) {//如果key相同，说明是同一种棋子
+                        if (counts[i] > 0) counts[i]--;//如果count大于0，就减1
+                        break;
+                    }
+                }
+            }
+        }
+
+        redCaptured.clear();
+        blackCaptured.clear();
+        for (int i = 0; i < redKey.length; i++) {
+            for (int k = 0; k < redCount[i]; k++) {
+                redCaptured.add(createPieceByName(redKey[i], true));
+            }
+        }
+        for (int i = 0; i < blackKey.length; i++) {
+            for (int k = 0; k < blackCount[i]; k++) {
+                blackCaptured.add(createPieceByName(blackKey[i], false));
+            }
+        }
+    }
+
+    // 3. 辅助方法：根据名字翻译成棋子对象
     private Piece createPieceByName(String name, boolean isRed) {
         if (name.equals("俥") || name.equals("車") || name.equals("车")) return new JuPiece(isRed);
         if (name.equals("马") || name.equals("馬")) return new MaPiece(isRed);
