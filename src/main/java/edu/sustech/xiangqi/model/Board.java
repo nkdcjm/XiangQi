@@ -324,24 +324,24 @@ public class Board {
 
     // AI 搜索专用：完整校验走法，但不改回合、悔棋记录、胜负和阵亡名单
     public boolean isMoveLegalForColor(int fromRow, int fromCol, int toRow, int toCol, boolean isRedMover) {
-        if (!isInside(fromRow, fromCol) || !isInside(toRow, toCol)) {//判断是否在棋盘内
+        if (!isInside(fromRow, fromCol) || !isInside(toRow, toCol)) {//判断是否不在棋盘内
             return false;
         }
         if (fromRow == toRow && fromCol == toCol) {//判断是否是同一个位置
             return false;
         }
 
-        Piece piece = getPieceAt(fromRow, fromCol);//获取棋子
-        if (piece == null || piece.isRed() != isRedMover) {//判断是否是同一颜色
+        Piece piece = getPieceAt(fromRow, fromCol);//获取起点棋子
+        if (piece == null || piece.isRed() != isRedMover) {//判断是否不存在棋子，是否不是同一颜色
             return false;
         }
 
-        Piece target = getPieceAt(toRow, toCol);
-        if (target != null && target.isRed() == piece.isRed()) {
+        Piece target = getPieceAt(toRow, toCol);//获取目标位置
+        if (target != null && target.isRed() == piece.isRed()) {//判断目标位置是否有棋子，且是同一颜色
             return false;
         }
 
-        if (!piece.canMove(this, fromRow, fromCol, toRow, toCol)) {
+        if (!piece.canMove(this, fromRow, fromCol, toRow, toCol)) {//判断是否符合该棋子基础走法
             return false;
         }
 
@@ -743,9 +743,10 @@ public class Board {
                 }
             }
         }
-
+        //清空旧的阵亡棋子
         redCaptured.clear();
         blackCaptured.clear();
+        //加入新的阵亡棋子，根据key和count生成新的棋子对象
         for (int i = 0; i < redKey.length; i++) {
             for (int k = 0; k < redCount[i]; k++) {
                 redCaptured.add(createPieceByName(redKey[i], true));
@@ -760,29 +761,28 @@ public class Board {
 
     // 3. 辅助方法：根据名字翻译成棋子对象
     private Piece createPieceByName(String name, boolean isRed) {
-        if (name.equals("俥") || name.equals("車") || name.equals("车")) return new JuPiece(isRed);
-        if (name.equals("马") || name.equals("馬")) return new MaPiece(isRed);
+        if (name.equals("俥") || name.equals("車")) return new JuPiece(isRed);
+        if (name.equals("馬") || name.equals("傌")) return new MaPiece(isRed);
         if (name.equals("相") || name.equals("象")) return new XiangPiece(isRed);
         if (name.equals("仕") || name.equals("士")) return new AdvisorPiece(isRed);
-        if (name.equals("帅") || name.equals("将") || name.equals("帥") || name.equals("將"))
-            return new GeneralPiece(isRed);
+        if (name.equals("帅") || name.equals("将") || name.equals("帥") || name.equals("將")) return new GeneralPiece(isRed);
         if (name.equals("炮") || name.equals("砲")) return new PaoPiece(isRed);
         if (name.equals("兵") || name.equals("卒")) return new BingPiece(isRed);
-        return null;
+        return null;//如果不是合法的棋子名称，返回null
     }
 
     // 辅助方法：计算字符串的 MD5 指纹（用于防篡改）
     private String calculateHash(String data) {
         try {
             // 1. 获取 MD5 算法实例（一种将任意文字变成固定长度乱码的算法）
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");//MessageDigest是java.security包中的类，用于生成消息摘要，这里使用MD5算法，单向的
             // 2. 把文字转换成字节数组并计算指纹
-            byte[] array = md.digest(data.getBytes());
+            byte[] array = md.digest(data.getBytes());//data.getBytes()是把存档字符转换成字节数组，.digest()是执行MD5运算，返回长度固定为16个字节的字节数组，二进制
             // 3. 把字节数组转换成人类能看懂的 16 进制字符串（比如 "a1b2c3d4..."）
             StringBuilder sb = new StringBuilder();
             for (byte item : array) {
-                // & 0xFF 是为了防止负数补码问题，确保转出来的是标准的16进制
-                sb.append(Integer.toHexString((item & 0xFF) | 0x100).substring(1, 3));
+                // & 0xFF 是为了防止负数补码问题，确保转出来的是标准的16进制，|0x100是为了确保至少3位十六进制，不会变成1位
+                sb.append(Integer.toHexString((item & 0xFF) | 0x100).substring(1, 3));//toHexString是把整数转换成16进制字符串，substring是截取字符串，这里截取第2位和第3位，因为前面可能有0，所以要去掉
             }
             return sb.toString(); // 返回算出来的指纹
         } catch (Exception e) {
@@ -793,9 +793,9 @@ public class Board {
     // 供 AI 模拟试走使用的接口
     public Piece[][] getPiecesForAI() {
         return pieces;
-    }
+    }//遍历棋子
 
     public boolean isGameOverForAI() {
         return gameover;
-    }
+    }//游戏结束
 }

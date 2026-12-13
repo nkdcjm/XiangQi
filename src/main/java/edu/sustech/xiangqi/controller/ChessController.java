@@ -121,41 +121,42 @@ public class ChessController extends MouseAdapter {
     // 高级 AI 走棋逻辑 (接入 ChessAI 类)
     private void makeAIMove() {
         ChessAI ai = new ChessAI();
-        Set<String> triedMoves = new HashSet<>();
-        boolean moved = false;
+        Set<String> triedMoves = new HashSet<>();//集合，记录AI试过的走法，避免重复选同一个走法
+        boolean moved = false;//记录AI是否走出一步棋
 
-        while (!moved) {
-            int[] bestMove = ai.findBestMove(board, triedMoves);
+        while (!moved) {//没有走出合法的一步棋
+            int[] bestMove = ai.findBestMove(board, triedMoves);//寻找走法，调用findBestMove
 
             // 所有候选都走不了，才判定为红方胜利
-            if (bestMove == null) {
-                board.gameover = true;
+            if (bestMove == null) {//没有能走的走法
+                board.gameover = true;//游戏结束
                 JOptionPane.showMessageDialog(null, "红方绝杀！游戏结束！", "胜利", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
 
-            int fromRow = bestMove[0], fromCol = bestMove[1];
-            int toRow = bestMove[2], toCol = bestMove[3];
+            //AI走棋
+            int fromRow = bestMove[0], fromCol = bestMove[1];//起点
+            int toRow = bestMove[2], toCol = bestMove[3];//终点
 
-            // 依然调用你原本的 tryMove，这样你的绝杀逻辑和阵亡记录全都会生效
-            if (board.tryMove(fromRow, fromCol, toRow, toCol)) {
+            // 依然调用tryMove，绝杀逻辑和阵亡记录全都生效
+            if (board.tryMove(fromRow, fromCol, toRow, toCol)) {//AI走棋是否合法
                 // AI 走完后：玩家（红方）被将军显示黑字图；被绝杀显示黑方胜利图
-                if (Board.gameover) {
+                if (Board.gameover) {//游戏结束
                     boardPanel.showwin(Board.redwin);
                 } else {
                     board.threat();
-                    if (Board.redthreated && !board.redkilled) {
-                        boardPanel.showjiangjun(false);
+                    if (Board.redthreated && !board.redkilled) {//红方被将但没被将死
+                        boardPanel.showjiangjun(false);//false没有被将死
                     }
                 }
 
-                boardPanel.repaint();
-                ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);
-                if (frame != null) frame.updateGameInfo();
-                moved = true;
+                boardPanel.repaint();//刷新界面
+                ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);//向上寻找主窗口，boardPanel是窗口的子组件，没有updateGameInfo方法
+                //不用在ChessController里面提前保存一份这个frame窗口的引用
+                if (frame != null) frame.updateGameInfo();//更新阵亡棋子信息
+                moved = true;//走出一步棋
             } else {
-                // 理论上不该发生；真发生了就排除这步再选一次，避免 AI 卡住
-                triedMoves.add(fromRow + "," + fromCol + "," + toRow + "," + toCol);
+                triedMoves.add(fromRow + "," + fromCol + "," + toRow + "," + toCol);//把这步走法加入集合，记录这步无效
             }
         }
     }

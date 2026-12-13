@@ -39,10 +39,10 @@ public class ModeSelectFrame extends JFrame {
     }
 
     private void startGame(Board board, String username, boolean isAIMode) {
-        this.dispose();
-        ChessFrame frame = new ChessFrame(board, false, username, isAIMode);
-        ChessController controller = new ChessController(board, frame.getBoardPanel(), isAIMode);
-        frame.getBoardPanel().addMouseListener(controller);
+        this.dispose();//关闭当前窗口
+        ChessFrame frame = new ChessFrame(board, false, username, isAIMode);//创建新窗口
+        ChessController controller = new ChessController(board, frame.getBoardPanel(), isAIMode);//创建控制器
+        frame.getBoardPanel().addMouseListener(controller);//添加鼠标监听器
         frame.setVisible(true);
     }
 }
