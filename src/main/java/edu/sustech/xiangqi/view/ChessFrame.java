@@ -317,6 +317,7 @@ public class ChessFrame extends JFrame {
 
             // 认输的一方「甘拜下风」：用他自己那方的颜色
             boardPanel.showganbai();
+            SoundPlayer.get().playonce("music/sfx_ganbai.wav");   // 认输：甘拜下风
             boardPanel.repaint();
             updateGameInfo();
         });
