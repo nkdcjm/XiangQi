@@ -101,7 +101,10 @@ public class LoadGameDialog extends JDialog {//加载游戏对话框
                     boardPanel.showmoves(null);//清掉旧的棋子落点提示
                     boardPanel.repaint();//重绘棋子面板，刷新棋盘面板
                     ChessFrame frame = (ChessFrame) SwingUtilities.getWindowAncestor(boardPanel);//拿到boardPanel所在顶层窗口
-                    if (frame != null) frame.updateGameInfo();//刷新右侧阵亡区
+                    if (frame != null) {
+                        frame.resetClock();//读档后双方计时重新从5:00开始
+                        frame.updateGameInfo();//刷新右侧阵亡区
+                    }
                     dispose();
                 } else {
                     JOptionPane.showMessageDialog(null, "这个存档位是空的！");

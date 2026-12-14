@@ -129,6 +129,10 @@ public class ChessController extends MouseAdapter {
 
     // 高级 AI 走棋逻辑 (接入 ChessAI 类)
     private void makeAIMove() {
+        if (Board.gameover) {
+            return;//超时/绝杀/认输后不再走棋
+        }
+
         ChessAI ai = new ChessAI();
         Set<String> triedMoves = new HashSet<>();//集合，记录AI试过的走法，避免重复选同一个走法
         boolean moved = false;//记录AI是否走出一步棋

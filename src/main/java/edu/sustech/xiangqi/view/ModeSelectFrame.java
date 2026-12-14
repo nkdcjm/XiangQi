@@ -14,7 +14,7 @@ public class ModeSelectFrame extends JFrame {
         setLayout(null);
         getContentPane().setBackground(new Color(30, 30, 30));
 
-        // 左上角返回按钮，参考读档面板的返回按钮写法
+        // 左上角返回按钮
         JButton backBtn = new JButton("← 返回");
         backBtn.setBounds(10, 5, 80, 25);
         backBtn.setContentAreaFilled(false);
