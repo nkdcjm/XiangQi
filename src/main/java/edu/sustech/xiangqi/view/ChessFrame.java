@@ -16,6 +16,15 @@ public class ChessFrame extends JFrame {
     private final String username;//用户名
     private final boolean isGuest;//是否为游客
     private boolean isAIMode;//是否为AI模式
+
+    // 全局对局计时：双方各5分钟，轮到谁就减谁的时间
+    private static final int SIDE_TIME_SECONDS = 5 * 60;
+    private int redRemaining = SIDE_TIME_SECONDS;
+    private int blackRemaining = SIDE_TIME_SECONDS;
+    private Timer gameClock;
+    private JLabel redClockLabel;
+    private JLabel blackClockLabel;
+
     //用来在后面更新界面
     private JLabel turnLabel;       // 回合文字
     private JLabel roundLabel;      // 第几回合
@@ -56,7 +65,7 @@ public class ChessFrame extends JFrame {
         // 把棋盘面板提前创建出来，后面的按钮就能直接引用它
         boardPanel = new BoardPanel(board);
 
-        // 返回按钮：放在标题栏下面、主面板左上角，参考读档面板的返回按钮写法
+        // 返回按钮：放在标题栏下面、主面板左上角
         boardPanel.setLayout(null);
         JButton backBtn = new JButton("← 返回");
         backBtn.setBounds(15, 10, 80, 30);
@@ -67,6 +76,7 @@ public class ChessFrame extends JFrame {
         backBtn.setFocusPainted(false);
         backBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         backBtn.addActionListener(e -> {
+            stopGameClock();
             board.peace();
             this.dispose();
             if (isGuest) {
@@ -287,6 +297,7 @@ public class ChessFrame extends JFrame {
         restartbtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         restartbtn.addActionListener(e -> {
             board.peace();
+            resetClock();
             // 重开后把选中高亮和落点提示清掉，否则会留在屏幕上
             boardPanel.showSelection(-1, -1);
             boardPanel.showmoves(null);
@@ -358,6 +369,23 @@ public class ChessFrame extends JFrame {
             }
         });
         rightPanel.add(peacebtn);
+
+        // 对局计时显示（放在按钮下方、阵亡区上方）
+        redClockLabel = new JLabel("红方 5:00", SwingConstants.CENTER);
+        redClockLabel.setBounds(0, 400, 100, 22);
+        redClockLabel.setForeground(new Color(255, 215, 0));
+        redClockLabel.setFont(new Font("微软雅黑", Font.BOLD, 12));
+        rightPanel.add(redClockLabel);
+
+        blackClockLabel = new JLabel("黑方 5:00", SwingConstants.CENTER);
+        blackClockLabel.setBounds(0, 425, 100, 22);
+        blackClockLabel.setForeground(new Color(180, 180, 180));
+        blackClockLabel.setFont(new Font("微软雅黑", Font.BOLD, 12));
+        rightPanel.add(blackClockLabel);
+
+        // 每秒倒数当前该走的一方
+        gameClock = new Timer(1000, e -> onClockTick());
+        gameClock.start();
 
         // 阵亡区（放在右侧下方，中间留空）
         //红方阵亡区域
@@ -489,7 +517,79 @@ public class ChessFrame extends JFrame {
         return boardPanel;
     }
 
+    private String formatClock(int seconds) {
+        return (seconds / 60) + ":" + String.format("%02d", seconds % 60);
+    }
+
+    private void updateClockLabels() {
+        boolean redTurn = board.isRedToMove();
+        if (redClockLabel != null) {
+            redClockLabel.setText("红方 " + formatClock(redRemaining));
+            redClockLabel.setForeground(redTurn && !Board.gameover
+                    ? new Color(255, 215, 0) : new Color(180, 180, 180));
+        }
+        if (blackClockLabel != null) {
+            blackClockLabel.setText("黑方 " + formatClock(blackRemaining));
+            blackClockLabel.setForeground(!redTurn && !Board.gameover
+                    ? new Color(255, 215, 0) : new Color(180, 180, 180));
+        }
+    }
+
+    private void stopGameClock() {
+        if (gameClock != null && gameClock.isRunning()) {
+            gameClock.stop();
+        }
+    }
+
+    public void resetClock() {
+        redRemaining = SIDE_TIME_SECONDS;
+        blackRemaining = SIDE_TIME_SECONDS;
+        updateClockLabels();
+        stopGameClock();
+        if (gameClock != null) {
+            gameClock.start();
+        }
+    }
+
+    private void onClockTick() {
+        if (Board.gameover) {
+            stopGameClock();
+            updateClockLabels();
+            return;
+        }
+
+        if (board.isRedToMove()) {
+            redRemaining--;
+            if (redRemaining <= 0) {
+                redRemaining = 0;
+                Board.gameover = true;
+                Board.redwin = false;
+                boardPanel.showwin(false);
+                JOptionPane.showMessageDialog(this, "红方超时，黑方获胜！", "时间到", JOptionPane.INFORMATION_MESSAGE);
+            }
+        } else {
+            blackRemaining--;
+            if (blackRemaining <= 0) {
+                blackRemaining = 0;
+                Board.gameover = true;
+                Board.redwin = true;
+                boardPanel.showwin(true);
+                JOptionPane.showMessageDialog(this, "黑方超时，红方获胜！", "时间到", JOptionPane.INFORMATION_MESSAGE);
+            }
+        }
+
+        updateClockLabels();
+        if (Board.gameover) {
+            stopGameClock();
+        }
+    }
+
     public void updateGameInfo() {//更新阵亡棋子界面信息
+        updateClockLabels();
+        if (Board.gameover) {
+            stopGameClock();
+        }
+
         //红方
         if (redLostArea != null && board.redCaptured != null) {//如果棋盘上有红方阵亡的棋子
             StringBuilder redText = new StringBuilder();//拼接字符串
