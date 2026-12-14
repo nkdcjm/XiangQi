@@ -1,6 +1,7 @@
 package edu.sustech.xiangqi.controller;
 
 import edu.sustech.xiangqi.model.Board;
+import edu.sustech.xiangqi.util.SoundPlayer;
 import edu.sustech.xiangqi.model.Piece;
 import edu.sustech.xiangqi.view.BoardPanel;
 import edu.sustech.xiangqi.view.ChessFrame;
@@ -83,10 +84,17 @@ public class ChessController extends MouseAdapter {
             if (Board.gameover) {
                 // 有人被绝杀（或将被吃）：出胜利界面
                 boardPanel.showwin(Board.redwin);
+                if (Board.redwin) {
+                    SoundPlayer.get().playonce("music/sfx_red_win.wav");
+                } else {
+                    SoundPlayer.get().playonce("music/sfx_black_win.wav");
+                }
             } else if (Board.blackthreated && !board.blackkilled) {
                 boardPanel.showjiangjun(true);    // 黑方被将 -> 红字
+                SoundPlayer.get().playonce("music/sfx_red_check.wav");   // 将你一军
             } else if (Board.redthreated && !board.redkilled) {
                 boardPanel.showjiangjun(false);   // 红方被将 -> 黑字
+                SoundPlayer.get().playonce("music/sfx_black_check.wav"); // 小心点儿
             }
         }
 
@@ -147,10 +155,16 @@ public class ChessController extends MouseAdapter {
                 // AI 走完后：玩家（红方）被将军显示黑字图；被绝杀显示黑方胜利图
                 if (Board.gameover) {//游戏结束
                     boardPanel.showwin(Board.redwin);
+                    if (Board.redwin) {
+                        SoundPlayer.get().playonce("music/sfx_red_win.wav");
+                    } else {
+                        SoundPlayer.get().playonce("music/sfx_black_win.wav");
+                    }
                 } else {
                     board.threat();
                     if (Board.redthreated && !board.redkilled) {//红方被将但没被将死
                         boardPanel.showjiangjun(false);//false没有被将死
+                        SoundPlayer.get().playonce("music/sfx_black_check.wav"); // 小心点儿
                     }
                 }
 
