@@ -328,6 +328,7 @@ public class ChessFrame extends JFrame {
 
             // 认输的一方「甘拜下风」：用他自己那方的颜色
             boardPanel.showganbai();
+            SoundPlayer.get().playonce("music/sfx_ganbai.wav");   // 认输：甘拜下风
             boardPanel.repaint();
             updateGameInfo();
         });
@@ -362,10 +363,12 @@ public class ChessFrame extends JFrame {
                 Board.gameover = true;
                 System.out.println("双方同意和棋，比赛结束");
                 boardPanel.showpeace(true);      // 世界和平，常驻
+                SoundPlayer.get().playonce("music/sfx_peace.wav");   // 和棋：棋逢对手
                 boardPanel.repaint();
                 updateGameInfo();
             } else {
                 boardPanel.showpeace(false);     // 赶尽杀绝，弹一下就收
+                SoundPlayer.get().playonce("music/sfx_refuse.wav");  // 拒绝和棋：老弟的撕咬
             }
         });
         rightPanel.add(peacebtn);

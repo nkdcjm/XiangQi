@@ -3,6 +3,7 @@ package edu.sustech.xiangqi.util;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
+import javax.sound.sampled.LineEvent;
 import java.io.File;
 
 /**
@@ -47,6 +48,27 @@ public class SoundPlayer {
     /**
      * 停止当前音乐。
      */
+
+    /**
+     * 播一次音效：不循环，也不会把背景音乐停掉。
+     * 每次单独开一个 Clip，播完自动关闭释放。
+     */
+    public void playonce(String path) {
+        try {
+            AudioInputStream stream = AudioSystem.getAudioInputStream(new File(path));
+            final Clip sfx = AudioSystem.getClip();
+            sfx.open(stream);
+            sfx.addLineListener(event -> {
+                if (event.getType() == LineEvent.Type.STOP) {
+                    sfx.close();
+                }
+            });
+            sfx.start();
+        } catch (Exception e) {
+            System.out.println("音效没播出来：" + path);
+        }
+    }
+
     public void stop() {
         if (clip != null) {
             clip.stop();
