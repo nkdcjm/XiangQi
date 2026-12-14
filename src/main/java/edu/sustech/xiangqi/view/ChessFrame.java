@@ -287,6 +287,7 @@ public class ChessFrame extends JFrame {
         restartbtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         restartbtn.addActionListener(e -> {
             board.peace();
+            SoundPlayer.get().playloop("music/game.wav");   // 重开了，背景音乐重新放
             // 重开后把选中高亮和落点提示清掉，否则会留在屏幕上
             boardPanel.showSelection(-1, -1);
             boardPanel.showmoves(null);
@@ -317,6 +318,7 @@ public class ChessFrame extends JFrame {
 
             // 认输的一方「甘拜下风」：用他自己那方的颜色
             boardPanel.showganbai();
+            SoundPlayer.get().stop();   // 游戏结束了，停背景音乐
             SoundPlayer.get().playonce("music/sfx_ganbai.wav");   // 认输：甘拜下风
             boardPanel.repaint();
             updateGameInfo();
@@ -350,6 +352,7 @@ public class ChessFrame extends JFrame {
 
             if (choice == JOptionPane.YES_OPTION) {
                 Board.gameover = true;
+                SoundPlayer.get().stop();   // 和棋成立，停背景音乐
                 System.out.println("双方同意和棋，比赛结束");
                 boardPanel.showpeace(true);      // 世界和平，常驻
                 SoundPlayer.get().playonce("music/sfx_peace.wav");   // 和棋：棋逢对手
