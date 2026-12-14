@@ -1,5 +1,6 @@
 package edu.sustech.xiangqi.view;
 
+import edu.sustech.xiangqi.LoginFrame;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.model.Piece;
 
@@ -13,6 +14,7 @@ public class ChessFrame extends JFrame {
     private final Board board;//棋盘
     private final BoardPanel boardPanel;//自定义面板，用于棋盘的绘制
     private final String username;//用户名
+    private final boolean isGuest;//是否为游客
     private boolean isAIMode;//是否为AI模式
     //用来在后面更新界面
     private JLabel turnLabel;       // 回合文字
@@ -36,6 +38,7 @@ public class ChessFrame extends JFrame {
         // 游戏界面背景音乐（会把登录那首停掉）
         SoundPlayer.get().playloop("music/game.wav");
         this.username = username;
+        this.isGuest = isGuest;
         this.isAIMode=isAIMode;
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -52,6 +55,29 @@ public class ChessFrame extends JFrame {
 
         // 把棋盘面板提前创建出来，后面的按钮就能直接引用它
         boardPanel = new BoardPanel(board);
+
+        // 返回按钮：放在标题栏下面、主面板左上角，参考读档面板的返回按钮写法
+        boardPanel.setLayout(null);
+        JButton backBtn = new JButton("← 返回");
+        backBtn.setBounds(15, 10, 80, 30);
+        backBtn.setContentAreaFilled(false);
+        backBtn.setBorderPainted(false);
+        backBtn.setForeground(new Color(200, 180, 120));
+        backBtn.setFont(new Font("微软雅黑", Font.BOLD, 14));
+        backBtn.setFocusPainted(false);
+        backBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        backBtn.addActionListener(e -> {
+            board.peace();
+            this.dispose();
+            if (isGuest) {
+                LoginFrame loginFrame = new LoginFrame();
+                loginFrame.setVisible(true);
+            } else {
+                ModeSelectFrame selectFrame = new ModeSelectFrame(board, username);
+                selectFrame.setVisible(true);
+            }
+        });
+        boardPanel.add(backBtn);
 
         // 3. 顶部自定义“标题栏”
         // 提前加载标题栏背景图

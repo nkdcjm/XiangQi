@@ -179,7 +179,7 @@ public final class BoardPanel extends JPanel {
             if (blackImg != null && blackImg.getWidth(null) > 0) {
                 int bx = startX - avatarSize - 20;
                 int by = startY - avatarSize - 15;
-                g.drawImage(blackImg, bx, by, avatarSize, avatarSize, this);
+                g.drawImage(blackImg, bx, by, avatarSize, avatarSize, this);//绘制头像
 
                 // 画银色圆框
                 g.setColor(new Color(200, 200, 200));
@@ -191,6 +191,7 @@ public final class BoardPanel extends JPanel {
                 g.drawString("黑方", bx + 15, by + avatarSize + 20);
             }
         } catch (Exception e) {
+            e.printStackTrace();
         }
 
         // 3. 画红方头像 (左下方，棋盘外侧)
@@ -212,6 +213,7 @@ public final class BoardPanel extends JPanel {
                 g.drawString("红方", rx + 15, ry - 10);
             }
         } catch (Exception e) {
+            e.printStackTrace();
         }
 
         // 4. 将军（弹一下就走） / 甘拜下风（一直挂着）

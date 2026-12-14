@@ -1,5 +1,6 @@
 package edu.sustech.xiangqi.view;
 
+import edu.sustech.xiangqi.LoginFrame;
 import edu.sustech.xiangqi.model.Board;
 import edu.sustech.xiangqi.controller.ChessController;
 import javax.swing.*;
@@ -12,6 +13,22 @@ public class ModeSelectFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(null);
         getContentPane().setBackground(new Color(30, 30, 30));
+
+        // 左上角返回按钮，参考读档面板的返回按钮写法
+        JButton backBtn = new JButton("← 返回");
+        backBtn.setBounds(10, 5, 80, 25);
+        backBtn.setContentAreaFilled(false);
+        backBtn.setBorderPainted(false);
+        backBtn.setForeground(new Color(200, 180, 120));
+        backBtn.setFont(new Font("微软雅黑", Font.BOLD, 14));
+        backBtn.setFocusPainted(false);
+        backBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        backBtn.addActionListener(e -> {
+            this.dispose();
+            LoginFrame loginFrame = new LoginFrame();
+            loginFrame.setVisible(true);
+        });
+        add(backBtn);
 
         JLabel title = new JLabel("选择对战模式", SwingConstants.CENTER);
         title.setForeground(new Color(255, 215, 0));
