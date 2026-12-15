@@ -19,7 +19,7 @@ public class ChessFrame extends JFrame {
 
     // 全局对局计时：双方各5分钟，轮到谁就减谁的时间
     private static final int SIDE_TIME_SECONDS = 5 * 60;
-    private int redRemaining = SIDE_TIME_SECONDS;
+    private int redRemaining = SIDE_TIME_SECONDS;//SIDE_TIME_SECONDS为5分钟，单位为秒
     private int blackRemaining = SIDE_TIME_SECONDS;
     private Timer gameClock;
     private JLabel redClockLabel;

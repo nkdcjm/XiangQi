@@ -27,7 +27,7 @@ public class LoginFrame extends JFrame {
         setUndecorated(true); // 去掉 Windows 默认的白色标题栏
         setSize(800, 600);    // 窗口大小
         setLocationRelativeTo(null); // 居中显示
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);//关闭窗口时退出程序
 
         // 2. 优化后的背景面板（解决闪烁问题）
         // 提前把图片加载进内存，只加载一次

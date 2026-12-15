@@ -344,23 +344,23 @@ public class Board {
         if (!piece.canMove(this, fromRow, fromCol, toRow, toCol)) {//判断是否符合该棋子基础走法
             return false;
         }
-
+        //保存旧的威胁标记
         boolean oldRedThreated = redthreated;
         boolean oldBlackThreated = blackthreated;
-
+        //模拟落子
         pieces[fromRow][fromCol] = null;
         pieces[toRow][toCol] = piece;
 
         boolean legal = true;
 
-        int[][] generals = findGenerals();
+        int[][] generals = findGenerals();//找到所有将帅的位置
         if (generals[0][1] == generals[1][1]
                 && generals[0][1] != 0 && generals[1][1] != 0
-                && waycount(generals[0][0], generals[1][0], generals[0][1], generals[1][1]) == 0) {
+                && waycount(generals[0][0], generals[1][0], generals[0][1], generals[1][1]) == 0) {//判断是否有将帅照面
             legal = false;
         }
 
-        if (legal && threat()) {
+        if (legal && threat()) {//判断是否有将军和解将
             if (isRedMover && redthreated) {
                 legal = false;
             }
@@ -368,9 +368,10 @@ public class Board {
                 legal = false;
             }
         }
-
+        //还原棋盘
         pieces[fromRow][fromCol] = piece;
         pieces[toRow][toCol] = target;
+        //还原将军和解将状态，恢复威胁标记
         redthreated = oldRedThreated;
         blackthreated = oldBlackThreated;
 
