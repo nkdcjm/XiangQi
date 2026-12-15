@@ -84,6 +84,7 @@ public class ChessController extends MouseAdapter {
             if (Board.gameover) {
                 // 有人被绝杀（或将被吃）：出胜利界面
                 boardPanel.showwin(Board.redwin);
+                SoundPlayer.get().stop();   // 游戏结束了，先把背景音乐停掉
                 if (Board.redwin) {
                     SoundPlayer.get().playonce("music/sfx_red_win.wav");
                 } else {
@@ -155,6 +156,7 @@ public class ChessController extends MouseAdapter {
                 // AI 走完后：玩家（红方）被将军显示黑字图；被绝杀显示黑方胜利图
                 if (Board.gameover) {//游戏结束
                     boardPanel.showwin(Board.redwin);
+                    SoundPlayer.get().stop();   // 游戏结束了，先把背景音乐停掉
                     if (Board.redwin) {
                         SoundPlayer.get().playonce("music/sfx_red_win.wav");
                     } else {
