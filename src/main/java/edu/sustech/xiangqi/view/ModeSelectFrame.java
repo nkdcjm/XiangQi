@@ -42,6 +42,7 @@ public class ModeSelectFrame extends JFrame {
         aiBtn.setForeground(Color.WHITE);
         aiBtn.setFont(new Font("微软雅黑", Font.BOLD, 16));
         aiBtn.setFocusPainted(false);
+        aiBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));//鼠标悬停变成小手
         aiBtn.addActionListener(e -> startGame(board, username, true));
         add(aiBtn);
 
@@ -51,6 +52,7 @@ public class ModeSelectFrame extends JFrame {
         pvpBtn.setForeground(Color.WHITE);
         pvpBtn.setFont(new Font("微软雅黑", Font.BOLD, 16));
         pvpBtn.setFocusPainted(false);
+        pvpBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));//鼠标悬停变成小手
         pvpBtn.addActionListener(e -> startGame(board, username, false));
         add(pvpBtn);
     }

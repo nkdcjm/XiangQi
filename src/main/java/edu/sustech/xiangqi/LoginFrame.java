@@ -355,7 +355,7 @@ public class LoginFrame extends JFrame {
 
     // 自定义方法：画一个好看的圆角变色按钮
     private JButton createGameButton(String text) {//text是按钮的文字
-        return new JButton(text) {//继承JButton，重写paintComponent方法
+        JButton btn = new JButton(text) {//继承JButton，重写paintComponent方法
             // 1. 加载你做好的两张透明图
             Image imgNormal = new ImageIcon("btn_normal.png").getImage();
             Image imgHover = new ImageIcon("btn_hover.png").getImage();
@@ -389,5 +389,7 @@ public class LoginFrame extends JFrame {
                 g2d.dispose();
             }
         };
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));//鼠标悬停变成小手
+        return btn;
     }
 }
